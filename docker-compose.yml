@@ -1,0 +1,19 @@
+# Step 1: only the database. Person 10 adds each service, gateway and eureka as they become ready.
+services:
+  postgres:
+    image: postgres:16
+    container_name: circularloop-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-circular}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infrastructure/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-circular}"]
+      interval: 5s
+      retries: 10
+volumes:
+  pgdata:
