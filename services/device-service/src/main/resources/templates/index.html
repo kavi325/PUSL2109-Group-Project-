@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>CircularLoop - Device Registry</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #f0f2f5; }
+        .header-card { background: linear-gradient(135deg, #667eea, #764ba2); color: white; border-radius: 15px; }
+        .info-card { border-radius: 15px; border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+<div class="container mt-4 mb-5">
+
+    <div class="card header-card p-4 mb-4">
+        <h2>🔄 CircularLoop - Device Registry</h2>
+        <p class="mb-0">Person 1 - Register your old devices</p>
+        <h5 class="mt-2">Total Devices: <span th:text="${#lists.size(devices)}">0</span></h5>
+    </div>
+
+    <div class="card info-card p-4 mb-4">
+        <h4>Add New Device</h4>
+        <hr>
+        <form th:action="@{/save}" th:object="${device}" method="post">
+
+            <div class="row">
+                <div class="col-md-6">
+                    <label>DEVICE NAME *</label>
+                    <input type="text" class="form-control mb-1" th:field="*{deviceName}" placeholder="e.g. Dell Laptop">
+                    <p th:if="${#fields.hasErrors('deviceName')}" th:errors="*{deviceName}" class="text-danger"></p>
+                </div>
+                <div class="col-md-6">
+                    <label>DEVICE TYPE</label>
+                    <input type="text" class="form-control mb-2" th:field="*{deviceType}" placeholder="e.g. Laptop / Phone">
+                    <p th:if="${#fields.hasErrors('deviceType')}" th:errors="*{deviceType}" class="text-danger"></p>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <label>BRAND *</label>
+                    <input type="text" class="form-control mb-1" th:field="*{brand}" placeholder="e.g. Dell">
+                    <p th:if="${#fields.hasErrors('brand')}" th:errors="*{brand}" class="text-danger"></p>
+                </div>
+                <div class="col-md-6">
+                    <label>MODEL</label>
+                    <input type="text" class="form-control mb-2" th:field="*{model}" placeholder="e.g. Latitude">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <label>SERIAL NUMBER</label>
+                    <input type="text" class="form-control mb-2" th:field="*{serialNumber}" placeholder="e.g. SN12345">
+                </div>
+                <div class="col-md-6">
+                    <label>OWNER NAME</label>
+                    <input type="text" class="form-control mb-2" th:field="*{ownerName}" placeholder="e.g. Malithi">
+                    <p th:if="${#fields.hasErrors('ownerName')}" th:errors="*{ownerName}" class="text-danger"></p>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <label>CONDITION</label>
+                    <select class="form-select mb-2" th:field="*{condition}">
+                        <option value="Working">Working</option>
+                        <option value="Minor Fault">Minor Fault</option>
+                        <option value="Damaged">Damaged</option>
+                        <option value="Dead">Dead</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label>STATUS</label>
+                    <select class="form-select mb-2" th:field="*{status}">
+                        <option value="REGISTERED">REGISTERED</option>
+                        <option value="AWAITING_COLLECTION">AWAITING_COLLECTION</option>
+                        <option value="IN_ASSESSMENT">IN_ASSESSMENT</option>
+                        <option value="IN_REPAIR">IN_REPAIR</option>
+                        <option value="DONATED">DONATED</option>
+                        <option value="HARVESTED">HARVESTED</option>
+                        <option value="SENT_TO_RECYCLING">SENT_TO_RECYCLING</option>
+                        <option value="RECYCLED">RECYCLED</option>
+                        <option value="CLOSED">CLOSED</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <label>PURCHASE DATE</label>
+                    <input type="date" class="form-control mb-2" th:field="*{purchaseDate}">
+                </div>
+                <div class="col-md-6">
+                    <label>WARRANTY EXPIRY</label>
+                    <input type="date" class="form-control mb-2" th:field="*{warrantyExpiry}">
+                </div>
+            </div>
+
+            <label>DESCRIPTION</label>
+            <input type="text" class="form-control mb-3" th:field="*{description}" placeholder="e.g. Screen cracked">
+
+            <button type="submit" class="btn btn-primary">Save Device</button>
+        </form>
+    </div>
+
+    <div class="card info-card p-4">
+        <h4>My Devices</h4>
+        <hr>
+        <form action="/" method="get" class="d-flex mb-3">
+            <input type="text" name="search" class="form-control me-2" placeholder="Search by type, status or name..." th:value="${search}">
+            <button class="btn btn-primary">Search</button>
+            <a href="/" class="btn btn-secondary ms-2">Clear</a>
+        </form>
+
+        <table class="table table-striped">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>DEVICE NAME</th>
+                <th>TYPE</th>
+                <th>BRAND</th>
+                <th>OWNER</th>
+                <th>STATUS</th>
+                <th>ACTIONS</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="d : ${devices}">
+                <td th:text="${d.id}"></td>
+                <td th:text="${d.deviceName}"></td>
+                <td th:text="${d.deviceType}"></td>
+                <td th:text="${d.brand}"></td>
+                <td th:text="${d.ownerName}"></td>
+                <td><span class="badge bg-success" th:text="${d.status}"></span></td>
+                <td>
+                    <a th:href="@{/detail/{id}(id=${d.id})}" class="btn btn-info btn-sm">View</a>
+                    <a th:href="@{/edit/{id}(id=${d.id})}" class="btn btn-warning btn-sm">Edit</a>
+                    <a th:href="@{/delete/{id}(id=${d.id})}" class="btn btn-danger btn-sm" onclick="return confirm('Delete this device?')">Delete</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:if="${#lists.isEmpty(devices)}" class="text-muted">No devices yet. Add one above!</p>
+    </div>
+
+</div>
+</body>
+</html>
