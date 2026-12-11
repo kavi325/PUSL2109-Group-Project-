@@ -1,2 +1,3 @@
 | Person | Tool | What for | What I changed |
 |---|---|---|---|
+| Person 8 (passport-service) | GitHub Copilot | Troubleshooting Maven/JDK 21 PATH setup and Docker PostgreSQL health checks; help with repetitive Java record DTOs, Jakarta validation, Springdoc annotations and Spring Boot 3.4 `@MockitoBean` syntax; clarification of Hibernate `TIMESTAMPTZ` mapping and append-only validation with 400/404/409 handling | Reviewed and adapted the database mappings, service logic and endpoints to `09-passport.sql` and `docs/shared-vocabulary.md`; manually checked the API in Swagger UI against `passport_db` and validated it with `mvn test`. |
