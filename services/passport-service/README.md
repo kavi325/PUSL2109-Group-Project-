@@ -51,6 +51,14 @@ All routes use the `/api/passports` base path.
 The diary is append-only. Events cannot be updated or deleted, and no new event
 can be added after `CLOSED`.
 
+## Frontend Integration
+
+The frontend passport UI is available at `/passports` and
+`/passports/device/:deviceId`. Its API base URL can be configured with
+`VITE_PASSPORT_API_URL`; the default is
+`http://localhost:8088/api/passports`. Once api-gateway routing is enabled,
+this can be switched to `http://localhost:8080/api/passports`.
+
 ## Seeded demo IDs
 
 The init script seeds the following devices and passports:
