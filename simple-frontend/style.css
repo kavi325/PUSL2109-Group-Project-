@@ -1,0 +1,8 @@
+body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; color: #1f2937; }
+.topbar { background: #14532d; color: white; padding: 14px 24px; display: flex; justify-content: space-between; }
+.topbar a { color: white; text-decoration: none; margin-right: 14px; }
+.card { background: white; max-width: 420px; margin: 40px auto; padding: 24px; border-radius: 8px; }
+label { display: block; margin-top: 14px; font-weight: bold; }
+input { width: 100%; padding: 10px; margin-top: 6px; box-sizing: border-box; }
+button { margin-top: 18px; width: 100%; padding: 11px; background: #16a34a; color: white; border: 0; border-radius: 6px; cursor: pointer; }
+.message { margin-top: 14px; }

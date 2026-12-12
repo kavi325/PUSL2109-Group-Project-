@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CircularLoop - Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div><a href="index.html"><b>CircularLoop</b></a></div>
+    <div><a href="login.html">Login</a><a href="register.html">Register</a></div>
+  </div>
+
+  <div class="card">
+    <h2>Login</h2>
+    <label>Username</label>
+    <input id="username" type="text">
+    <label>Password</label>
+    <input id="password" type="password">
+    <button onclick="login()">Login</button>
+    <p class="message" id="message"></p>
+    <p>No account? <a href="register.html">Register</a></p>
+  </div>
+
+<script>
+async function login() {
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value;
+  const message = document.getElementById("message");
+
+  if (!username || !password) {
+    message.textContent = "Enter username and password.";
+    return;
+  }
+
+  message.textContent = "Logging in...";
+
+  try {
+    const response = await fetch("http://localhost:8090/auth/me", {
+      headers: { "Authorization": "Basic " + btoa(username + ":" + password) }
+    });
+
+    if (response.status === 401) {
+      message.textContent = "Wrong username or password.";
+      return;
+    }
+
+    const data = await response.json();
+    localStorage.setItem("username", data.username);
+    localStorage.setItem("authorities", data.authorities);
+    sessionStorage.setItem("password", password);
+    message.textContent = "Logged in as " + data.username + " (" + data.authorities + ")";
+  } catch (error) {
+    message.textContent = "Cannot reach the auth service. Is it running on port 8090?";
+  }
+}
+</script>
+</body>
+</html>
