@@ -48,7 +48,7 @@ async function login() {
     localStorage.setItem("username", data.username);
     localStorage.setItem("authorities", data.authorities);
     sessionStorage.setItem("password", password);
-    message.textContent = "Logged in as " + data.username + " (" + data.authorities + ")";
+    window.location.href = "index.html";
   } catch (error) {
     message.textContent = "Cannot reach the auth service. Is it running on port 8090?";
   }

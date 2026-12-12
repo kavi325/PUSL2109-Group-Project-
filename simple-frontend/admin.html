@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CircularLoop - Admin</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div><a href="index.html"><b>CircularLoop</b></a></div>
+    <div><a href="index.html">Home</a><a href="profile.html">Profile</a><a href="health.html">Health</a></div>
+  </div>
+
+  <div class="container">
+    <h2>Admin - Users</h2>
+    <p class="message" id="message">Loading users...</p>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Username</th><th>Full name</th><th>Email</th><th>Role</th><th>Action</th></tr>
+      </thead>
+      <tbody id="userRows"></tbody>
+    </table>
+  </div>
+
+<script>
+const username = localStorage.getItem("username");
+const password = sessionStorage.getItem("password");
+const message = document.getElementById("message");
+const roles = ["USER", "TECHNICIAN", "COLLECTOR", "FACILITY", "ADMIN"];
+
+function authHeader() {
+  return { "Authorization": "Basic " + btoa(username + ":" + password) };
+}
+
+async function loadUsers() {
+  if (!username || !password) {
+    message.innerHTML = 'Please <a href="login.html">login</a> first.';
+    return;
+  }
+
+  try {
+    const response = await fetch("http://localhost:8090/api/v1/users?page=0&size=5&sortBy=id&dir=asc", {
+      headers: authHeader()
+    });
+
+    if (response.status === 403) {
+      message.textContent = "Admins only.";
+      return;
+    }
+    if (response.status === 401) {
+      message.innerHTML = 'Session expired. Please <a href="login.html">login</a> again.';
+      return;
+    }
+
+    const data = await response.json();
+    const rows = document.getElementById("userRows");
+    rows.innerHTML = "";
+
+    if (!data.content || data.content.length === 0) {
+      message.textContent = "No users found.";
+      return;
+    }
+
+    message.textContent = "Users loaded. Passwords are never shown.";
+    data.content.forEach(user => {
+      const options = roles.map(role =>
+        '<option value="' + role + '"' + (role === user.role ? " selected" : "") + '>' + role + '</option>'
+      ).join("");
+
+      rows.innerHTML += "<tr>" +
+        "<td>" + user.id + "</td>" +
+        "<td>" + user.username + "</td>" +
+        "<td>" + (user.fullName || "") + "</td>" +
+        "<td>" + (user.email || "") + "</td>" +
+        '<td><select id="role-' + user.id + '">' + options + "</select></td>" +
+        '<td><button onclick="changeRole(' + user.id + ", '" + (user.fullName || "") + "', '" + (user.email || "") + '\')">Save role</button></td>' +
+        "</tr>";
+    });
+  } catch (error) {
+    message.textContent = "Cannot reach the auth service. Is it running on port 8090?";
+  }
+}
+
+async function changeRole(id, fullName, email) {
+  const role = document.getElementById("role-" + id).value;
+  message.textContent = "Saving role...";
+
+  try {
+    const response = await fetch("http://localhost:8090/api/v1/users/" + id, {
+      method: "PUT",
+      headers: Object.assign({ "Content-Type": "application/json" }, authHeader()),
+      body: JSON.stringify({ fullName: fullName, email: email, role: role })
+    });
+
+    if (response.ok) {
+      message.textContent = "Role saved for user " + id + ": " + role;
+      loadUsers();
+    } else {
+      message.textContent = "Could not save role. Status: " + response.status;
+    }
+  } catch (error) {
+    message.textContent = "Cannot reach the auth service. Is it running on port 8090?";
+  }
+}
+
+loadUsers();
+</script>
+</body>
+</html>

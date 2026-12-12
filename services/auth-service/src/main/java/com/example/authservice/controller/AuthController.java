@@ -43,7 +43,10 @@ public class AuthController {
     public ResponseEntity<Map<String, Object>> me(Authentication authentication) {
         Map<String, Object> result = new HashMap<>();
         result.put("username", authentication.getName());
-        result.put("authorities", authentication.getAuthorities().toString());
+        result.put("authorities", authentication.getAuthorities().stream()
+                .map(a -> a.getAuthority())
+                .filter(a -> a.startsWith("ROLE_"))
+                .toList().toString());
         return ResponseEntity.ok(result);
     }
 }

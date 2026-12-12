@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CircularLoop - System Health</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div><a href="index.html"><b>CircularLoop</b></a></div>
+    <div><a href="index.html">Home</a><a href="profile.html">Profile</a><a href="admin.html">Admin</a></div>
+  </div>
+
+  <div class="container">
+    <h2>System health</h2>
+    <p>Each service is checked on its own port. Green means it answered. Red means no answer.</p>
+    <p class="message" id="message">Checking services...</p>
+    <table>
+      <thead>
+        <tr><th>Service</th><th>Port</th><th>Address checked</th><th>Status</th></tr>
+      </thead>
+      <tbody id="healthRows"></tbody>
+    </table>
+  </div>
+
+<script>
+const services = [
+  { name: "Device Registry", port: 8081, url: "http://localhost:8081/api/v1/devices?page=0&size=5" },
+  { name: "Donation", port: 8082, url: "http://localhost:8082/api/v1/donations?page=0&size=5" },
+  { name: "Component Exchange", port: 8083, url: "http://localhost:8083/api/v1/components?page=0&size=5" },
+  { name: "Collection", port: 8084, url: "http://localhost:8084/api/v1/collections?page=0&size=5" },
+  { name: "Repair & Refurbishment", port: 8085, url: "http://localhost:8085/api/v1/repairs?page=0&size=5" },
+  { name: "Recycling", port: 8086, url: "http://localhost:8086/api/v1/recycling-records?page=0&size=5" },
+  { name: "Facility Management", port: 8087, url: "http://localhost:8087/api/v1/facilities?page=0&size=5" },
+  { name: "Digital Passport", port: 8088, url: "http://localhost:8088/api/v1/passports/events?page=0&size=5" },
+  { name: "Analytics", port: 8089, url: "http://localhost:8089/api/v1/summaries?page=0&size=5" },
+  { name: "Login / Auth", port: 8090, url: "http://localhost:8090/auth/me" }
+];
+
+async function checkServices() {
+  const rows = document.getElementById("healthRows");
+  const message = document.getElementById("message");
+  rows.innerHTML = "";
+  let upCount = 0;
+
+  for (const service of services) {
+    let statusText = "Down";
+    let statusClass = "red";
+
+    try {
+      await fetch(service.url, { mode: "no-cors" });
+      statusText = "Up";
+      statusClass = "green";
+      upCount++;
+    } catch (error) {
+      statusText = "Down";
+      statusClass = "red";
+    }
+
+    rows.innerHTML += "<tr>" +
+      "<td>" + service.name + "</td>" +
+      "<td>" + service.port + "</td>" +
+      "<td>" + service.url + "</td>" +
+      '<td class="' + statusClass + '">' + statusText + "</td>" +
+      "</tr>";
+  }
+
+  message.textContent = upCount + " of " + services.length + " services answered.";
+}
+
+checkServices();
+</script>
+</body>
+</html>

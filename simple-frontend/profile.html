@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CircularLoop - Profile</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div><a href="index.html"><b>CircularLoop</b></a></div>
+    <div><a href="index.html">Home</a><a href="admin.html">Admin</a><a href="health.html">Health</a></div>
+  </div>
+
+  <div class="card">
+    <h2>My profile</h2>
+    <p class="message" id="message">Loading...</p>
+    <p><b>Username:</b> <span id="username">-</span></p>
+    <p><b>Role:</b> <span id="role">-</span></p>
+  </div>
+
+<script>
+async function loadProfile() {
+  const username = localStorage.getItem("username");
+  const password = sessionStorage.getItem("password");
+  const message = document.getElementById("message");
+
+  if (!username || !password) {
+    message.innerHTML = 'Please <a href="login.html">login</a> first.';
+    return;
+  }
+
+  try {
+    const response = await fetch("http://localhost:8090/auth/me", {
+      headers: { "Authorization": "Basic " + btoa(username + ":" + password) }
+    });
+
+    if (response.status === 401) {
+      message.innerHTML = 'Session expired. Please <a href="login.html">login</a> again.';
+      return;
+    }
+
+    const data = await response.json();
+    document.getElementById("username").textContent = data.username;
+    document.getElementById("role").textContent = data.authorities;
+    message.textContent = "Logged in successfully.";
+  } catch (error) {
+    message.textContent = "Cannot reach the auth service. Is it running on port 8090?";
+  }
+}
+
+loadProfile();
+</script>
+</body>
+</html>

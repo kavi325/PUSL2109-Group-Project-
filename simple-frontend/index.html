@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CircularLoop - Home</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div><a href="index.html"><b>CircularLoop</b></a></div>
+    <div id="userArea"></div>
+  </div>
+
+  <div class="container">
+    <div class="hero">
+      <h1>Give old electronics a second life</h1>
+      <p>CircularLoop tracks a device from registration to collection, assessment, repair, donation, component reuse or recycling. Its Digital Product Passport records the whole journey.</p>
+      <div class="steps">
+        <span class="step">1. Register</span>
+        <span class="step">2. Collect</span>
+        <span class="step">3. Assess</span>
+        <span class="step">4. Repair or reuse</span>
+        <span class="step">5. Passport updated</span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="service-card"><h3>Devices</h3><p>Register and track old laptops and phones.</p></div>
+      <div class="service-card"><h3>Donations</h3><p>Pass working electronics to someone who needs them.</p></div>
+      <div class="service-card"><h3>Components</h3><p>Reuse screens, RAM, SSDs and other useful parts.</p></div>
+      <div class="service-card"><h3>Repairs</h3><p>Repair and refurbish devices where possible.</p></div>
+      <div class="service-card"><h3>Recycling</h3><p>Recycle what cannot be reused, safely.</p></div>
+      <div class="service-card"><h3>Digital Passport</h3><p>See the full history of every device and part.</p></div>
+    </div>
+  </div>
+
+<script>
+const username = localStorage.getItem("username");
+const authorities = localStorage.getItem("authorities");
+const userArea = document.getElementById("userArea");
+
+if (username) {
+  userArea.innerHTML = username + " (" + authorities + ") " +
+    '<a href="profile.html">Profile</a>' +
+    '<a href="admin.html">Admin</a>' +
+    '<a href="health.html">Health</a>' +
+    '<a href="#" onclick="logout()">Logout</a>';
+} else {
+  userArea.innerHTML = '<a href="login.html">Login</a><a href="register.html">Register</a>';
+}
+
+function logout() {
+  localStorage.clear();
+  sessionStorage.clear();
+  window.location.href = "index.html";
+}
+</script>
+</body>
+</html>
