@@ -1,5 +1,6 @@
 package com.circularloop.component.service;
 
+import com.circularloop.component.client.PassportClient;
 import com.circularloop.component.entity.Component;
 import com.circularloop.component.exception.InvalidOperationException;
 import com.circularloop.component.exception.ResourceNotFoundException;
@@ -21,9 +22,11 @@ public class ComponentService {
     );
 
     private final ComponentRepo componentRepo;
+    private final PassportClient passportClient;
 
-    public ComponentService(ComponentRepo componentRepo) {
+    public ComponentService(ComponentRepo componentRepo, PassportClient passportClient) {
         this.componentRepo = componentRepo;
+        this.passportClient = passportClient;
     }
 
     @Transactional
@@ -48,7 +51,14 @@ public class ComponentService {
         component.setId(null);
         component.setPartName(component.getPartName().trim());
         component.setPartType(component.getPartType().trim());
-        return componentRepo.save(component);
+        Component saved = componentRepo.save(component);
+        passportClient.sendPassportEvent(
+                saved.getDeviceId(),
+                saved.getId(),
+                "PART_LISTED",
+                "Part listed: " + saved.getPartName() + " (" + saved.getPartType() + ")"
+        );
+        return saved;
     }
 
     @Transactional(readOnly = true)
@@ -148,7 +158,14 @@ public class ComponentService {
         }
 
         component.setAvailability("RESERVED");
-        return componentRepo.save(component);
+        Component saved = componentRepo.save(component);
+        passportClient.sendPassportEvent(
+                saved.getDeviceId(),
+                saved.getId(),
+                "PART_TRANSFERRED",
+                "Part reserved/transferred: " + saved.getPartName() + " (" + saved.getPartType() + ")"
+        );
+        return saved;
     }
 
     private void validateRequiredFields(Component component) {
