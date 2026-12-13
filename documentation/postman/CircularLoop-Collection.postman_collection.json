@@ -1,0 +1,191 @@
+{
+  "info": {
+    "name": "CircularLoop - Collection",
+    "description": "Person 4 - Collection service, port 8084. Run in order on a fresh database: the service seeds jobs 1-6 on first start, request 07 creates job 7 (device 1 demo laptop).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01. List Collections (Page 0)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8084/api/v1/collections?page=0&size=5&sortBy=id&dir=asc"
+      }
+    },
+    {
+      "name": "02. List Collections (Page 1)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8084/api/v1/collections?page=1&size=5&sortBy=id&dir=asc"
+      }
+    },
+    {
+      "name": "03. Sort by Address (desc)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8084/api/v1/collections?page=0&size=5&sortBy=address&dir=desc"
+      }
+    },
+    {
+      "name": "04. Get Collection By ID",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8084/api/v1/collections/1"
+      }
+    },
+    {
+      "name": "05. Search By Address (Colombo)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8084/api/v1/collections/search?address=colombo&page=0&size=5&sortBy=id&dir=asc"
+      }
+    },
+    {
+      "name": "06. Filter By Status (REQUESTED)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8084/api/v1/collections/status?name=REQUESTED&page=0&size=5&sortBy=id&dir=asc"
+      }
+    },
+    {
+      "name": "07. Create - Request pickup for device 1 (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deviceId\": 1,\n  \"address\": \"12 Galle Road, Colombo 03\",\n  \"requestedByUsername\": \"user1\"\n}"
+        },
+        "url": "http://localhost:8084/api/v1/collections"
+      }
+    },
+    {
+      "name": "08. Assign collector to job 7 (200) - business rule OK",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deviceId\": 1,\n  \"address\": \"12 Galle Road, Colombo 03\",\n  \"requestedByUsername\": \"user1\",\n  \"collectorUsername\": \"collector1\",\n  \"status\": \"ASSIGNED\"\n}"
+        },
+        "url": "http://localhost:8084/api/v1/collections/7"
+      }
+    },
+    {
+      "name": "09. Picked up job 7 (200)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deviceId\": 1,\n  \"address\": \"12 Galle Road, Colombo 03\",\n  \"requestedByUsername\": \"user1\",\n  \"collectorUsername\": \"collector1\",\n  \"status\": \"PICKED_UP\"\n}"
+        },
+        "url": "http://localhost:8084/api/v1/collections/7"
+      }
+    },
+    {
+      "name": "10. Delivered job 7 (200) - Passport COLLECTION_COMPLETED",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deviceId\": 1,\n  \"address\": \"12 Galle Road, Colombo 03\",\n  \"requestedByUsername\": \"user1\",\n  \"collectorUsername\": \"collector1\",\n  \"status\": \"DELIVERED\"\n}"
+        },
+        "url": "http://localhost:8084/api/v1/collections/7"
+      }
+    },
+    {
+      "name": "11. Assign a DELIVERED job (400) - business rule REJECTS",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deviceId\": 1,\n  \"address\": \"12 Galle Road, Colombo 03\",\n  \"requestedByUsername\": \"user1\",\n  \"collectorUsername\": \"collector2\",\n  \"status\": \"ASSIGNED\"\n}"
+        },
+        "url": "http://localhost:8084/api/v1/collections/7"
+      }
+    },
+    {
+      "name": "12. Delete - create a throwaway job first",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deviceId\": 99,\n  \"address\": \"Test address, delete me\",\n  \"requestedByUsername\": \"user1\"\n}"
+        },
+        "url": "http://localhost:8084/api/v1/collections"
+      }
+    },
+    {
+      "name": "13. Delete Collection 8 (204)",
+      "request": {
+        "method": "DELETE",
+        "url": "http://localhost:8084/api/v1/collections/8"
+      }
+    },
+    {
+      "name": "14. Get ID 99 (404)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8084/api/v1/collections/99"
+      }
+    },
+    {
+      "name": "15. Create with blank address (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deviceId\": 1,\n  \"address\": \"\"\n}"
+        },
+        "url": "http://localhost:8084/api/v1/collections"
+      }
+    },
+    {
+      "name": "16. Filter with bad status (400)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8084/api/v1/collections/status?name=LOST&page=0&size=5&sortBy=id&dir=asc"
+      }
+    }
+  ]
+}
