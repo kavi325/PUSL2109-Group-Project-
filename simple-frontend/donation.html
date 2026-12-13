@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CircularLoop - Donations</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <a href="index.html"><b>CircularLoop</b></a>
+      <a href="donation.html">Donations</a>
+    </div>
+    <div id="userArea"></div>
+  </div>
+
+  <div class="container">
+    <div class="hero">
+      <h2>Device Donations</h2>
+      <p>List working devices for donation, request available devices, and manage approval and handover.</p>
+    </div>
+
+    <div class="card" style="max-width: 100%; margin: 20px 0;">
+      <h3>Create Donation Listing</h3>
+      <label>Device ID</label>
+      <input type="number" id="deviceId" placeholder="e.g. 1">
+
+      <label>Title</label>
+      <input type="text" id="title" placeholder="e.g. Working Samsung Galaxy S21">
+
+      <label>Description</label>
+      <input type="text" id="description" placeholder="e.g. Good battery, charger included, Colombo pickup">
+
+      <button onclick="createDonation()">Add Donation Listing</button>
+      <div id="formMessage" class="message"></div>
+    </div>
+
+    <div class="hero" style="margin-top: 20px;">
+      <h3>All Donation Listings</h3>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;">
+        <input type="text" id="searchTitle" placeholder="Search by title..." style="width: 240px; margin-top: 0;">
+        <button onclick="searchDonations()" style="width: auto; margin-top: 0; padding: 10px 16px;">Search</button>
+
+        <select id="statusFilter" onchange="filterByStatus()">
+          <option value="">All Statuses</option>
+          <option value="OPEN">OPEN</option>
+          <option value="REQUESTED">REQUESTED</option>
+          <option value="APPROVED">APPROVED</option>
+          <option value="HANDED_OVER">HANDED_OVER</option>
+          <option value="CANCELLED">CANCELLED</option>
+        </select>
+
+        <button onclick="resetFilters()" style="width: auto; margin-top: 0; padding: 10px 16px; background: #4b5563;">Reset</button>
+      </div>
+
+      <div id="stateMessage" class="message">Loading...</div>
+
+      <table id="donationsTable" style="display: none;">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Device ID</th>
+            <th>Title</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Requested By</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="donationsBody"></tbody>
+      </table>
+
+      <div style="display: flex; gap: 10px; align-items: center; margin-top: 16px;">
+        <button id="prevBtn" onclick="changePage(-1)" style="width: auto; margin-top: 0; padding: 8px 14px;">Previous</button>
+        <span id="pageInfo">Page 1</span>
+        <button id="nextBtn" onclick="changePage(1)" style="width: auto; margin-top: 0; padding: 8px 14px;">Next</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const API_BASE = "http://localhost:8082/api/v1/donations";
+let currentPage = 0;
+const pageSize = 5;
+let totalPages = 1;
+let currentMode = "all";
+
+const username = localStorage.getItem("username");
+const authorities = localStorage.getItem("authorities");
+const userArea = document.getElementById("userArea");
+
+if (username) {
+  userArea.innerHTML = username + " (" + authorities + ") " +
+    '<a href="profile.html">Profile</a>' +
+    '<a href="admin.html">Admin</a>' +
+    '<a href="health.html">Health</a>' +
+    '<a href="#" onclick="logout()">Logout</a>';
+} else {
+  userArea.innerHTML = '<a href="login.html">Login</a><a href="register.html">Register</a>';
+}
+
+function logout() {
+  localStorage.clear();
+  sessionStorage.clear();
+  window.location.href = "index.html";
+}
+
+async function loadDonations() {
+  const stateMessage = document.getElementById("stateMessage");
+  const table = document.getElementById("donationsTable");
+  const tbody = document.getElementById("donationsBody");
+
+  stateMessage.style.display = "block";
+  stateMessage.className = "message";
+  stateMessage.textContent = "Loading...";
+  table.style.display = "none";
+
+  let url = `${API_BASE}?page=${currentPage}&size=${pageSize}&sortBy=id&dir=asc`;
+  if (currentMode === "search") {
+    const title = encodeURIComponent(document.getElementById("searchTitle").value.trim());
+    url = `${API_BASE}/search?title=${title}&page=${currentPage}&size=${pageSize}&sortBy=id&dir=asc`;
+  } else if (currentMode === "status") {
+    const status = encodeURIComponent(document.getElementById("statusFilter").value);
+    url = `${API_BASE}/status?name=${status}&page=${currentPage}&size=${pageSize}&sortBy=id&dir=asc`;
+  }
+
+  try {
+    const res = await fetch(url);
+    if (!res.ok) {
+      throw new Error("Failed");
+    }
+    const data = await res.json();
+    const items = data.content || [];
+    totalPages = data.totalPages || 1;
+
+    document.getElementById("pageInfo").textContent = `Page ${currentPage + 1} of ${totalPages}`;
+    document.getElementById("prevBtn").disabled = currentPage === 0;
+    document.getElementById("nextBtn").disabled = currentPage + 1 >= totalPages;
+
+    if (items.length === 0) {
+      stateMessage.textContent = "Nothing here yet";
+      return;
+    }
+
+    tbody.innerHTML = "";
+    items.forEach(item => {
+      const statusClass = (item.status === "APPROVED" || item.status === "HANDED_OVER") ? "green"
+                        : (item.status === "CANCELLED") ? "red" : "";
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${item.id}</td>
+        <td>${item.deviceId}</td>
+        <td>${escapeHtml(item.title)}</td>
+        <td>${escapeHtml(item.description)}</td>
+        <td class="${statusClass}">${item.status}</td>
+        <td>${item.requestedByUsername ? escapeHtml(item.requestedByUsername) : "-"}</td>
+        <td>${buildActionButtons(item)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    stateMessage.style.display = "none";
+    table.style.display = "table";
+  } catch (err) {
+    stateMessage.className = "message red";
+    stateMessage.textContent = "Could not load. Is the service running?";
+  }
+}
+
+function buildActionButtons(item) {
+  let btns = "";
+  if (item.status === "OPEN") {
+    btns += `<button onclick='updateStatus(${JSON.stringify(item)}, "REQUESTED", true)' style="width:auto;margin:2px;padding:6px 10px;">Request</button>`;
+  }
+  if (item.status === "OPEN" || item.status === "REQUESTED") {
+    btns += `<button onclick='updateStatus(${JSON.stringify(item)}, "APPROVED", false)' style="width:auto;margin:2px;padding:6px 10px;">Approve</button>`;
+    btns += `<button onclick='updateStatus(${JSON.stringify(item)}, "CANCELLED", false)' style="width:auto;margin:2px;padding:6px 10px;background:#dc2626;">Cancel</button>`;
+  }
+  if (item.status === "APPROVED") {
+    btns += `<button onclick='updateStatus(${JSON.stringify(item)}, "HANDED_OVER", false)' style="width:auto;margin:2px;padding:6px 10px;">Hand Over</button>`;
+  }
+  btns += `<button onclick="deleteDonation(${item.id})" style="width:auto;margin:2px;padding:6px 10px;background:#4b5563;">Delete</button>`;
+  return btns;
+}
+
+async function createDonation() {
+  const deviceId = parseInt(document.getElementById("deviceId").value, 10);
+  const title = document.getElementById("title").value.trim();
+  const description = document.getElementById("description").value.trim();
+  const msg = document.getElementById("formMessage");
+
+  if (!deviceId || !title || !description) {
+    msg.className = "message red";
+    msg.textContent = "Please fill in Device ID, Title, and Description.";
+    return;
+  }
+
+  try {
+    const res = await fetch(API_BASE, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        deviceId: deviceId,
+        title: title,
+        description: description,
+        status: "OPEN",
+        requestedByUsername: null
+      })
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      msg.className = "message red";
+      msg.textContent = errText || "Could not create donation.";
+      return;
+    }
+
+    msg.className = "message green";
+    msg.textContent = "Donation listing added!";
+    document.getElementById("deviceId").value = "";
+    document.getElementById("title").value = "";
+    document.getElementById("description").value = "";
+    currentMode = "all";
+    currentPage = 0;
+    loadDonations();
+  } catch (err) {
+    msg.className = "message red";
+    msg.textContent = "Could not connect to donation service.";
+  }
+}
+
+async function updateStatus(item, newStatus, askRequester) {
+  let requester = item.requestedByUsername;
+  if (askRequester) {
+    const defaultUser = username || "student1";
+    const entered = prompt("Enter student/recipient username:", defaultUser);
+    if (!entered) return;
+    requester = entered.trim();
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/${item.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        deviceId: item.deviceId,
+        title: item.title,
+        description: item.description,
+        status: newStatus,
+        requestedByUsername: requester
+      })
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      alert(errText || "Action failed");
+      return;
+    }
+    loadDonations();
+  } catch (err) {
+    alert("Could not connect to donation service.");
+  }
+}
+
+async function deleteDonation(id) {
+  if (!confirm("Delete donation #" + id + "?")) return;
+  try {
+    const res = await fetch(`${API_BASE}/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      loadDonations();
+    }
+  } catch (err) {
+    alert("Could not connect to donation service.");
+  }
+}
+
+function searchDonations() {
+  currentMode = "search";
+  currentPage = 0;
+  loadDonations();
+}
+
+function filterByStatus() {
+  const val = document.getElementById("statusFilter").value;
+  currentMode = val ? "status" : "all";
+  currentPage = 0;
+  loadDonations();
+}
+
+function resetFilters() {
+  document.getElementById("searchTitle").value = "";
+  document.getElementById("statusFilter").value = "";
+  currentMode = "all";
+  currentPage = 0;
+  loadDonations();
+}
+
+function changePage(delta) {
+  currentPage += delta;
+  if (currentPage < 0) currentPage = 0;
+  loadDonations();
+}
+
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+loadDonations();
+</script>
+</body>
+</html>
