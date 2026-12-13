@@ -1,0 +1,93 @@
+{
+  "info": {
+    "name": "CircularLoop - Donation Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. List Donations (Page 0)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8082/api/v1/donations?page=0&size=5&sortBy=id&dir=asc"
+      }
+    },
+    {
+      "name": "2. List Donations (Page 1)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8082/api/v1/donations?page=1&size=5&sortBy=id&dir=asc"
+      }
+    },
+    {
+      "name": "3. Get Donation By ID",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8082/api/v1/donations/1"
+      }
+    },
+    {
+      "name": "4. Search Donations By Title",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8082/api/v1/donations/search?title=Laptop&page=0&size=5&sortBy=id&dir=asc"
+      }
+    },
+    {
+      "name": "5. Filter Donations By Status",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8082/api/v1/donations/status?name=OPEN&page=0&size=5&sortBy=id&dir=asc"
+      }
+    },
+    {
+      "name": "6. Create Donation (201 Created)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deviceId\": 7,\n  \"title\": \"Acer Aspire 5 Laptop\",\n  \"description\": \"Working laptop with charger for university student\",\n  \"status\": \"OPEN\",\n  \"requestedByUsername\": null\n}"
+        },
+        "url": "http://localhost:8082/api/v1/donations"
+      }
+    },
+    {
+      "name": "7. Update / Approve Donation (200 OK)",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deviceId\": 1,\n  \"title\": \"Dell Latitude 5420 Laptop\",\n  \"description\": \"Refurbished demo laptop ready for student donation\",\n  \"status\": \"APPROVED\",\n  \"requestedByUsername\": \"student1\"\n}"
+        },
+        "url": "http://localhost:8082/api/v1/donations/1"
+      }
+    },
+    {
+      "name": "8. Business Rule Error - Approve Cancelled (400 Bad Request)",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deviceId\": 6,\n  \"title\": \"Asus VivoBook 15\",\n  \"description\": \"Donor withdrew listing before pickup\",\n  \"status\": \"APPROVED\",\n  \"requestedByUsername\": \"student1\"\n}"
+        },
+        "url": "http://localhost:8082/api/v1/donations/6"
+      }
+    },
+    {
+      "name": "9. Get Missing Donation ID 99 (404 Not Found)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8082/api/v1/donations/99"
+      }
+    },
+    {
+      "name": "10. Delete Donation (204 No Content)",
+      "request": {
+        "method": "DELETE",
+        "url": "http://localhost:8082/api/v1/donations/7"
+      }
+    }
+  ]
+}
