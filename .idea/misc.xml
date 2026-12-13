@@ -6,6 +6,7 @@
       <list>
         <option value="$PROJECT_DIR$/device-registry/pom.xml" />
         <option value="$PROJECT_DIR$/services/repair-service/pom.xml" />
+        <option value="$PROJECT_DIR$/services/analytics-service/pom.xml" />
       </list>
     </option>
   </component>
