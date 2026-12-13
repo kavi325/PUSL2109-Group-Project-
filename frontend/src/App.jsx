@@ -6,6 +6,8 @@ import AddDevice from './pages/AddDevice'
 import MyDevice from './pages/MyDevice'
 import DeviceDetail from './pages/DeviceDetail'
 import EditDevicePage from "./pages/EdutDevicePage";
+import PassportPage from './pages/PassportPage'
+import DonationsPage from './pages/DonationsPage'
 
 export default function App() {
     return (
@@ -18,6 +20,9 @@ export default function App() {
             <Route path="/devices/:id" element={<DeviceDetail />} />
             <Route path="/add-device" element={<AddDevice />} />
             <Route path="/edit-device/:id" element={<EditDevicePage />} />
+            <Route path="/passports" element={<PassportPage />} />
+            <Route path="/passports/device/:deviceId" element={<PassportPage />} />
+            <Route path="/donations" element={<DonationsPage />} />
 
         </Routes>
     )

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CircularLoop - Facility Directory</title>
+<style>
+  :root {
+    --bg: #f5f7f6; --surface: #ffffff; --ink: #14231f; --muted: #5a6b66; --line: #d9e2df;
+    --brand: #0f766e; --brand-ink: #ffffff; --warn: #a15c00; --ok: #176b3a; --danger: #b3261e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1715; --surface: #17211e; --ink: #e8f1ee; --muted: #9bb0aa; --line: #2a3a36;
+            --brand: #3fb8a8; --brand-ink: #06201c; --warn: #e0a24a; --ok: #5fcf8a; --danger: #ff8a80; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+  header { padding: 28px 20px 8px; max-width: 1000px; margin: 0 auto; }
+  h1 { margin: 0 0 4px; font-size: 1.7rem; }
+  header p { margin: 0; color: var(--muted); max-width: 60ch; }
+  main { max-width: 1000px; margin: 0 auto; padding: 16px 20px 60px; }
+  .filters { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 10px; margin: 14px 0 18px; }
+  input, select, textarea, button { font: inherit; }
+  input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+  textarea { min-height: 70px; resize: vertical; }
+  label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 3px; }
+  button { cursor: pointer; border: 1px solid var(--brand); background: var(--brand); color: var(--brand-ink); padding: 8px 14px; border-radius: 6px; }
+  button.ghost { background: transparent; color: var(--brand); }
+  button.danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  .list { display: grid; gap: 12px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--brand); border-radius: 6px; padding: 14px 16px; }
+  .card h3 { margin: 0 0 2px; font-size: 1.05rem; }
+  .meta { color: var(--muted); font-size: .9rem; }
+  .tags { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: .8rem; border: 1px solid var(--line); border-radius: 99px; padding: 1px 9px; }
+  .badge-ok { color: var(--ok); border-color: var(--ok); }
+  .badge-wait { color: var(--warn); border-color: var(--warn); }
+  .actions { margin-top: 10px; display: flex; gap: 8px; }
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; margin-top: 22px; }
+  summary { cursor: pointer; font-weight: 600; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .full { grid-column: 1 / -1; }
+  #msg { margin-top: 10px; min-height: 1.4em; font-size: .95rem; }
+  .empty { padding: 28px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 6px; }
+  @media (max-width: 700px) { .filters, .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Where can I take my device?</h1>
+  <p>Collection points, repair shops, recovery centres and recycling facilities. Every place listed here has been checked by a CircularLoop admin.</p>
+</header>
+<main>
+  <div class="filters">
+    <div><label for="q">Search</label><input id="q" placeholder="Name or address"></div>
+    <div><label for="type">Type</label>
+      <select id="type"><option value="">All types</option>
+        <option value="collection_point">Collection point</option><option value="repair_shop">Repair shop</option>
+        <option value="recovery_centre">Recovery centre</option><option value="recycling_facility">Recycling facility</option></select></div>
+    <div><label for="area">Area</label><input id="area" placeholder="e.g. Negombo"></div>
+    <div><label for="accepts">Accepts</label>
+      <select id="accepts"><option value="">Any device</option><option>phone</option><option>laptop</option><option>tablet</option><option>battery</option></select></div>
+  </div>
+  <div id="list" class="list" aria-live="polite"></div>
+
+  <details id="staff">
+    <summary>Staff tools (facility users and admins)</summary>
+    <p class="meta">Paste your login token. Facility users can add a place; admins can verify it.</p>
+    <label for="token">Login token</label>
+    <input id="token" placeholder="Paste token here">
+    <p><button class="ghost" type="button" data-role="facility">Use test facility token</button>
+       <button class="ghost" type="button" data-role="admin">Use test admin token</button></p>
+    <div id="addBox">
+      <h3>Add a facility</h3>
+      <div class="grid2">
+        <div><label for="f_name">Name</label><input id="f_name"></div>
+        <div><label for="f_type">Type</label>
+          <select id="f_type"><option value="collection_point">Collection point</option><option value="repair_shop">Repair shop</option>
+            <option value="recovery_centre">Recovery centre</option><option value="recycling_facility">Recycling facility</option></select></div>
+        <div><label for="f_address">Address</label><input id="f_address"></div>
+        <div><label for="f_area">Area</label><input id="f_area"></div>
+        <div><label for="f_phone">Phone</label><input id="f_phone"></div>
+        <div><label for="f_email">Email</label><input id="f_email"></div>
+        <div><label for="f_hours">Opening hours</label><input id="f_hours"></div>
+        <div><label for="f_accepts">Accepts (comma separated: phone, laptop, tablet, battery)</label><input id="f_accepts"></div>
+        <div class="full"><label for="f_offers">Services offered (comma separated)</label><input id="f_offers"></div>
+        <div class="full"><label for="f_desc">Description</label><textarea id="f_desc"></textarea></div>
+      </div>
+      <p><button id="addBtn">Add facility</button></p>
+    </div>
+    <h3>Waiting for verification (admin)</h3>
+    <div id="pending" class="list"></div>
+    <div id="msg" role="status"></div>
+  </details>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const TYPE_LABEL = { collection_point: 'Collection point', repair_shop: 'Repair shop', recovery_centre: 'Recovery centre', recycling_facility: 'Recycling facility' };
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+$('token').value = localStorage.getItem('cl_token') || '';
+$('token').addEventListener('input', () => { localStorage.setItem('cl_token', $('token').value.trim()); });
+
+function say(text, bad) { const m = $('msg'); m.textContent = text; m.style.color = bad ? 'var(--danger)' : 'var(--ok)'; }
+
+async function api(path, opts = {}) {
+  const token = $('token').value.trim();
+  const res = await fetch('/api/facilities' + path, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error([data.message, ...(data.errors || [])].filter(Boolean).join(' - ') || 'Request failed');
+  return data;
+}
+
+function card(f, admin) {
+  const tags = [...(f.accepts || []).map((a) => `<span class="tag">Accepts ${esc(a)}</span>`), ...(f.offers || []).map((o) => `<span class="tag">${esc(o)}</span>`)].join('');
+  const badge = f.verified ? '<span class="tag badge-ok">Verified</span>' : '<span class="tag badge-wait">Not verified yet</span>';
+  const buttons = admin ? `<div class="actions">
+      ${f.verified ? '' : `<button data-verify="${esc(f.id)}">Verify</button>`}
+      <button class="danger" data-del="${esc(f.id)}">Delete</button></div>` : '';
+  return `<article class="card">
+    <h3>${esc(f.name)} ${badge}</h3>
+    <div class="meta">${esc(TYPE_LABEL[f.type] || f.type)} - ${esc(f.address)}, ${esc(f.area)}</div>
+    <div class="meta">${esc(f.phone || '')} ${f.openingHours ? ' | ' + esc(f.openingHours) : ''}</div>
+    ${f.description ? `<p>${esc(f.description)}</p>` : ''}
+    <div class="tags">${tags}</div>${buttons}</article>`;
+}
+
+async function load() {
+  const p = new URLSearchParams();
+  for (const k of ['q', 'type', 'area', 'accepts']) if ($(k).value.trim()) p.set(k, $(k).value.trim());
+  try {
+    const data = await api('?' + p.toString());
+    $('list').innerHTML = data.items.length ? data.items.map((f) => card(f, false)).join('')
+      : '<div class="empty">No verified facilities match. Try clearing a filter.</div>';
+  } catch (e) { $('list').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+
+async function loadPending() {
+  try {
+    const items = await api('/pending');
+    $('pending').innerHTML = items.length ? items.map((f) => card(f, true)).join('') : '<div class="empty">Nothing waiting.</div>';
+  } catch (e) { $('pending').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+
+$('pending').addEventListener('click', async (e) => {
+  const v = e.target.dataset.verify, d = e.target.dataset.del;
+  try {
+    if (v) { await api(`/${v}/verify`, { method: 'PATCH' }); say('Facility verified.'); }
+    if (d && confirm('Delete this facility?')) { await api(`/${d}`, { method: 'DELETE' }); say('Facility deleted.'); }
+    loadPending(); load();
+  } catch (err) { say(err.message, true); }
+});
+
+document.querySelectorAll('[data-role]').forEach((b) => b.addEventListener('click', async () => {
+  try {
+    const r = await fetch('/dev/token?role=' + b.dataset.role);
+    if (!r.ok) throw new Error('Test tokens are switched off (app.dev-tokens=false).');
+    const d = await r.json();
+    $('token').value = d.token;
+    localStorage.setItem('cl_token', d.token);
+    say('Now using a test ' + b.dataset.role + ' token.');
+    loadPending();
+  } catch (err) { say(err.message, true); }
+}));
+
+$('addBtn').addEventListener('click', async () => {
+  const body = {
+    name: $('f_name').value, type: $('f_type').value, address: $('f_address').value, area: $('f_area').value,
+    phone: $('f_phone').value, email: $('f_email').value, openingHours: $('f_hours').value,
+    accepts: $('f_accepts').value, offers: $('f_offers').value, description: $('f_desc').value
+  };
+  try {
+    await api('', { method: 'POST', body: JSON.stringify(body) });
+    say('Facility added. An admin must verify it before it appears in the public list.');
+    loadPending();
+  } catch (err) { say(err.message, true); }
+});
+
+['q', 'area'].forEach((id) => $(id).addEventListener('input', load));
+['type', 'accepts'].forEach((id) => $(id).addEventListener('change', load));
+$('staff').addEventListener('toggle', () => { if ($('staff').open) loadPending(); });
+load();
+</script>
+</body>
+</html>

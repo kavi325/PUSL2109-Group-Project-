@@ -1,0 +1,19 @@
+package com.circularloop.passport.model;
+
+public enum PassportEventType {
+    REGISTERED,
+    DONATION_LISTED,
+    DONATION_TRANSFERRED,
+    COLLECTION_REQUESTED,
+    COLLECTION_COMPLETED,
+    ASSESSED,
+    REPAIR_STARTED,
+    REPAIRED,
+    REFURBISHED,
+    PARTS_HARVESTED,
+    PART_LISTED,
+    PART_TRANSFERRED,
+    SENT_TO_RECYCLING,
+    RECYCLED,
+    CLOSED
+}
