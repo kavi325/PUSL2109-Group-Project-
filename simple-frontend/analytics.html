@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CircularLoop - Analytics</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <a href="index.html"><b>CircularLoop</b></a>
+      <a href="analytics.html">Analytics</a>
+      <a href="donation.html">Donations</a>
+      <a href="health.html">Health</a>
+    </div>
+    <div id="userArea"></div>
+  </div>
+
+  <div class="container">
+    <div class="hero">
+      <h2>Analytics Summary Dashboard</h2>
+      <p>Track CircularLoop totals across device registration, donation, repair, refurbishment, parts harvesting, and recycling.</p>
+      <div id="chartArea" style="margin-top: 18px;"></div>
+    </div>
+
+    <div class="card" style="max-width: 100%; margin: 20px 0;">
+      <h3>Add Summary Record</h3>
+      <label>Category</label>
+      <select id="categoryInput" style="width: 100%; margin-top: 6px; padding: 10px;">
+        <option value="REGISTERED">REGISTERED</option>
+        <option value="DONATED">DONATED</option>
+        <option value="REPAIRED">REPAIRED</option>
+        <option value="REFURBISHED">REFURBISHED</option>
+        <option value="HARVESTED">HARVESTED</option>
+        <option value="RECYCLED">RECYCLED</option>
+      </select>
+
+      <label>Total Count</label>
+      <input type="number" id="totalCountInput" placeholder="e.g. 5">
+
+      <label>Note</label>
+      <input type="text" id="noteInput" placeholder="e.g. Demo laptop and initial devices registered">
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button onclick="createSummary()" style="flex: 2;">Add Summary</button>
+        <button onclick="seedSixRows()" style="flex: 1; background: #14532d;">Seed 6 Example Rows</button>
+      </div>
+      <div id="formMessage" class="message"></div>
+    </div>
+
+    <div class="hero" style="margin-top: 20px;">
+      <h3>All Summary Records</h3>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;">
+        <input type="text" id="searchBox" placeholder="Search by category..." style="width: 220px; margin-top: 0;">
+        <button onclick="searchSummaries()" style="width: auto; margin-top: 0; padding: 10px 16px;">Search</button>
+
+        <select id="categoryFilter" onchange="filterByCategory()">
+          <option value="">All Categories</option>
+          <option value="REGISTERED">REGISTERED</option>
+          <option value="DONATED">DONATED</option>
+          <option value="REPAIRED">REPAIRED</option>
+          <option value="REFURBISHED">REFURBISHED</option>
+          <option value="HARVESTED">HARVESTED</option>
+          <option value="RECYCLED">RECYCLED</option>
+        </select>
+
+        <select id="sortDir" onchange="loadSummaries()">
+          <option value="asc">Sort ID Asc</option>
+          <option value="desc">Sort ID Desc</option>
+        </select>
+
+        <button onclick="resetFilters()" style="width: auto; margin-top: 0; padding: 10px 16px; background: #4b5563;">Reset</button>
+      </div>
+
+      <div id="stateMessage" class="message">Loading...</div>
+
+      <table id="summariesTable" style="display: none;">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Category</th>
+            <th>Total Count</th>
+            <th>Note</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="summariesBody"></tbody>
+      </table>
+
+      <div style="display: flex; gap: 10px; align-items: center; margin-top: 16px;">
+        <button id="prevBtn" onclick="changePage(-1)" style="width: auto; margin-top: 0; padding: 8px 14px;">Previous</button>
+        <span id="pageInfo">Page 1</span>
+        <button id="nextBtn" onclick="changePage(1)" style="width: auto; margin-top: 0; padding: 8px 14px;">Next</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const apiBase = "http://localhost:8089/api/v1/summaries";
+let currentPage = 0;
+const pageSize = 5;
+let totalPages = 1;
+let currentMode = "all";
+
+const username = localStorage.getItem("username");
+const authorities = localStorage.getItem("authorities");
+const userArea = document.getElementById("userArea");
+
+if (username) {
+  userArea.innerHTML = username + " (" + authorities + ") " +
+    '<a href="profile.html">Profile</a>' +
+    '<a href="admin.html">Admin</a>' +
+    '<a href="health.html">Health</a>' +
+    '<a href="#" onclick="logout()">Logout</a>';
+} else {
+  userArea.innerHTML = '<a href="login.html">Login</a><a href="register.html">Register</a>';
+}
+
+function logout() {
+  localStorage.clear();
+  sessionStorage.clear();
+  window.location.href = "index.html";
+}
+
+async function loadSummaries() {
+  const stateMessage = document.getElementById("stateMessage");
+  const table = document.getElementById("summariesTable");
+  const tbody = document.getElementById("summariesBody");
+  const dir = document.getElementById("sortDir").value;
+
+  stateMessage.style.display = "block";
+  stateMessage.className = "message";
+  stateMessage.textContent = "Loading...";
+  table.style.display = "none";
+
+  let url = apiBase + "?page=" + currentPage + "&size=" + pageSize + "&sortBy=id&dir=" + dir;
+  if (currentMode === "search") {
+    const term = encodeURIComponent(document.getElementById("searchBox").value.trim());
+    url = apiBase + "/search?category=" + term + "&page=" + currentPage + "&size=" + pageSize + "&sortBy=id&dir=" + dir;
+  } else if (currentMode === "category") {
+    const cat = encodeURIComponent(document.getElementById("categoryFilter").value);
+    url = apiBase + "/category?name=" + cat + "&page=" + currentPage + "&size=" + pageSize + "&sortBy=id&dir=" + dir;
+  }
+
+  try {
+    const res = await fetch(url);
+    if (!res.ok) {
+      throw new Error("Request failed");
+    }
+    const data = await res.json();
+    const items = data.content || [];
+    totalPages = data.totalPages || 1;
+
+    document.getElementById("pageInfo").textContent = "Page " + (currentPage + 1) + " of " + totalPages;
+    document.getElementById("prevBtn").disabled = currentPage === 0;
+    document.getElementById("nextBtn").disabled = currentPage + 1 >= totalPages;
+
+    renderChart();
+
+    if (items.length === 0) {
+      stateMessage.textContent = "Nothing here yet";
+      return;
+    }
+
+    tbody.innerHTML = "";
+    items.forEach(function(item) {
+      const tr = document.createElement("tr");
+      tr.innerHTML =
+        "<td>" + item.id + "</td>" +
+        "<td><b>" + escapeHtml(item.category) + "</b></td>" +
+        '<td class="green">' + item.totalCount + "</td>" +
+        "<td>" + (item.note ? escapeHtml(item.note) : "-") + "</td>" +
+        "<td>" + buildActionButtons(item) + "</td>";
+      tbody.appendChild(tr);
+    });
+
+    stateMessage.style.display = "none";
+    table.style.display = "table";
+  } catch (err) {
+    document.getElementById("chartArea").innerHTML = "";
+    stateMessage.className = "message red";
+    stateMessage.textContent = "Could not load. Is the service running?";
+  }
+}
+
+async function renderChart() {
+  const chartArea = document.getElementById("chartArea");
+  try {
+    const res = await fetch(apiBase + "?page=0&size=20&sortBy=id&dir=asc");
+    if (!res.ok) return;
+    const data = await res.json();
+    const allItems = data.content || [];
+    if (allItems.length === 0) {
+      chartArea.innerHTML = "";
+      return;
+    }
+
+    let maxVal = 1;
+    allItems.forEach(function(row) {
+      if (row.totalCount > maxVal) maxVal = row.totalCount;
+    });
+
+    let html = '<div style="margin-top: 10px;">';
+    allItems.forEach(function(row) {
+      const widthPct = Math.max(4, Math.round((row.totalCount / maxVal) * 100));
+      html +=
+        '<div style="margin-bottom: 10px;">' +
+          '<div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">' +
+            "<span><b>" + escapeHtml(row.category) + "</b></span>" +
+            "<span>" + row.totalCount + "</span>" +
+          "</div>" +
+          '<div style="background:#e5e7eb; border-radius:999px; height:12px; overflow:hidden;">' +
+            '<div style="background:#16a34a; height:100%; width:' + widthPct + '%;"></div>' +
+          "</div>" +
+        "</div>";
+    });
+    html += "</div>";
+    chartArea.innerHTML = html;
+  } catch (e) {
+    chartArea.innerHTML = "";
+  }
+}
+
+function buildActionButtons(item) {
+  const encoded = encodeURIComponent(JSON.stringify(item));
+  return (
+    '<button onclick="addOne(\'' + encoded + '\')" style="width:auto;margin:2px;padding:6px 10px;">+1</button>' +
+    '<button onclick="customUpdate(\'' + encoded + '\')" style="width:auto;margin:2px;padding:6px 10px;background:#14532d;">Update</button>' +
+    '<button onclick="deleteSummary(' + item.id + ')" style="width:auto;margin:2px;padding:6px 10px;background:#dc2626;">Delete</button>'
+  );
+}
+
+async function createSummary() {
+  const category = document.getElementById("categoryInput").value;
+  const totalCount = parseInt(document.getElementById("totalCountInput").value, 10);
+  const note = document.getElementById("noteInput").value.trim();
+  const msg = document.getElementById("formMessage");
+
+  if (isNaN(totalCount)) {
+    msg.className = "message red";
+    msg.textContent = "Please enter a valid Total Count.";
+    return;
+  }
+
+  try {
+    const res = await fetch(apiBase, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        category: category,
+        totalCount: totalCount,
+        note: note
+      })
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      msg.className = "message red";
+      msg.textContent = errText || "Could not create summary.";
+      return;
+    }
+
+    msg.className = "message green";
+    msg.textContent = "Summary record added!";
+    document.getElementById("totalCountInput").value = "";
+    document.getElementById("noteInput").value = "";
+    currentMode = "all";
+    currentPage = 0;
+    loadSummaries();
+  } catch (err) {
+    msg.className = "message red";
+    msg.textContent = "Could not connect to analytics service.";
+  }
+}
+
+async function addOne(encodedItem) {
+  const item = JSON.parse(decodeURIComponent(encodedItem));
+  await sendUpdate(item, item.totalCount + 1, item.note);
+}
+
+async function customUpdate(encodedItem) {
+  const item = JSON.parse(decodeURIComponent(encodedItem));
+  const enteredCount = prompt("Enter new total count for " + item.category + " (must increase):", item.totalCount + 1);
+  if (enteredCount === null) return;
+  const parsed = parseInt(enteredCount, 10);
+  if (isNaN(parsed)) {
+    alert("Please enter a valid integer.");
+    return;
+  }
+  const enteredNote = prompt("Update note:", item.note || "");
+  if (enteredNote === null) return;
+  await sendUpdate(item, parsed, enteredNote.trim());
+}
+
+async function sendUpdate(item, newCount, newNote) {
+  const msg = document.getElementById("formMessage");
+  try {
+    const res = await fetch(apiBase + "/" + item.id, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        category: item.category,
+        totalCount: newCount,
+        note: newNote
+      })
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      msg.className = "message red";
+      msg.textContent = errText || "Update rejected.";
+      alert(errText || "Update rejected.");
+      return;
+    }
+
+    msg.className = "message green";
+    msg.textContent = item.category + " updated to " + newCount + "!";
+    loadSummaries();
+  } catch (err) {
+    alert("Could not connect to analytics service.");
+  }
+}
+
+async function deleteSummary(id) {
+  if (!confirm("Delete summary #" + id + "?")) return;
+  try {
+    const res = await fetch(apiBase + "/" + id, { method: "DELETE" });
+    if (res.ok) {
+      loadSummaries();
+    }
+  } catch (err) {
+    alert("Could not connect to analytics service.");
+  }
+}
+
+async function seedSixRows() {
+  const msg = document.getElementById("formMessage");
+  const starterRows = [
+    { category: "REGISTERED", totalCount: 5, note: "Device 1 Dell laptop and 4 starter devices registered" },
+    { category: "DONATED", totalCount: 1, note: "Working Samsung phone handed over to student" },
+    { category: "REPAIRED", totalCount: 1, note: "HP Pavilion laptop keyboard and battery repaired" },
+    { category: "REFURBISHED", totalCount: 1, note: "Repaired laptop cleaned and checked for reuse" },
+    { category: "HARVESTED", totalCount: 2, note: "Dell laptop RAM and SSD listed on exchange" },
+    { category: "RECYCLED", totalCount: 1, note: "Dell laptop dead main board processed safely" }
+  ];
+
+  try {
+    for (const row of starterRows) {
+      await fetch(apiBase, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(row)
+      });
+    }
+    msg.className = "message green";
+    msg.textContent = "6 starter summary rows added!";
+    currentMode = "all";
+    currentPage = 0;
+    loadSummaries();
+  } catch (err) {
+    msg.className = "message red";
+    msg.textContent = "Could not connect to analytics service.";
+  }
+}
+
+function searchSummaries() {
+  currentMode = "search";
+  currentPage = 0;
+  loadSummaries();
+}
+
+function filterByCategory() {
+  const val = document.getElementById("categoryFilter").value;
+  currentMode = val ? "category" : "all";
+  currentPage = 0;
+  loadSummaries();
+}
+
+function resetFilters() {
+  document.getElementById("searchBox").value = "";
+  document.getElementById("categoryFilter").value = "";
+  currentMode = "all";
+  currentPage = 0;
+  loadSummaries();
+}
+
+function changePage(delta) {
+  currentPage += delta;
+  if (currentPage < 0) currentPage = 0;
+  loadSummaries();
+}
+
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text || "";
+  return div.innerHTML;
+}
+
+loadSummaries();
+</script>
+</body>
+</html>

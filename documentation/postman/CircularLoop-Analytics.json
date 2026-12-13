@@ -1,0 +1,93 @@
+{
+  "info": {
+    "name": "CircularLoop - Analytics Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. List Summaries (Page 0)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8089/api/v1/summaries?page=0&size=5&sortBy=id&dir=asc"
+      }
+    },
+    {
+      "name": "2. List Summaries (Page 1)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8089/api/v1/summaries?page=1&size=5&sortBy=id&dir=asc"
+      }
+    },
+    {
+      "name": "3. Get Summary By ID",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8089/api/v1/summaries/1"
+      }
+    },
+    {
+      "name": "4. Search Summaries By Category",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8089/api/v1/summaries/search?category=RE&page=0&size=5&sortBy=id&dir=asc"
+      }
+    },
+    {
+      "name": "5. Filter Summaries By Category",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8089/api/v1/summaries/category?name=REGISTERED&page=0&size=5&sortBy=id&dir=asc"
+      }
+    },
+    {
+      "name": "6. Create Summary (201 Created)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"category\": \"RECYCLED\",\n  \"totalCount\": 2,\n  \"note\": \"Second device shell recycled safely\"\n}"
+        },
+        "url": "http://localhost:8089/api/v1/summaries"
+      }
+    },
+    {
+      "name": "7. Update / Increase Summary Count (200 OK)",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"category\": \"REGISTERED\",\n  \"totalCount\": 6,\n  \"note\": \"Demo Dell laptop registered live\"\n}"
+        },
+        "url": "http://localhost:8089/api/v1/summaries/1"
+      }
+    },
+    {
+      "name": "8. Business Rule Error - Non-Positive Count Increase (400 Bad Request)",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"category\": \"REGISTERED\",\n  \"totalCount\": 2,\n  \"note\": \"Attempt to decrease summary count\"\n}"
+        },
+        "url": "http://localhost:8089/api/v1/summaries/1"
+      }
+    },
+    {
+      "name": "9. Get Missing Summary ID 99 (404 Not Found)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8089/api/v1/summaries/99"
+      }
+    },
+    {
+      "name": "10. Delete Summary (204 No Content)",
+      "request": {
+        "method": "DELETE",
+        "url": "http://localhost:8089/api/v1/summaries/7"
+      }
+    }
+  ]
+}
