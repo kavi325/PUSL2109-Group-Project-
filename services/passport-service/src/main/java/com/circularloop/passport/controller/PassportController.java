@@ -18,6 +18,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,7 +30,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/passports")
+@RequestMapping({"/api/passports", "/api/v1/passports"})
 @Tag(name = "Passports", description = "Immutable device and part lifecycle timelines")
 public class PassportController {
 
@@ -50,6 +51,15 @@ public class PassportController {
     })
     public List<PassportSummaryResponse> listAllPassports() {
         return passportService.listAllPassports();
+    }
+
+    @GetMapping("/events")
+    @Operation(summary = "List passport events", description = "Lists passport events ordered by occurrence time.")
+    @ApiResponse(responseCode = "200", description = "Passport events retrieved")
+    public Page<PassportEventResponse> listEvents(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return passportService.listEvents(page, size);
     }
 
     @PostMapping
