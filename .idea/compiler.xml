@@ -7,6 +7,7 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <module name="device-registry" />
+        <module name="recycling-service" />
         <module name="repair-service" />
       </profile>
     </annotationProcessing>
@@ -19,13 +20,13 @@
       <module name="donation-service" target="1.5" />
       <module name="facility-service" target="1.5" />
       <module name="passport-service" target="1.5" />
-      <module name="recycling-service" target="1.5" />
     </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="device-registry" options="-parameters" />
       <module name="device-service" options="-parameters" />
+      <module name="recycling-service" options="-parameters" />
       <module name="repair-service" options="-parameters" />
     </option>
   </component>

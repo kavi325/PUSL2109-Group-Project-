@@ -1,15 +1,16 @@
 
 package com.circularloop.recycling.repository;
 
-import com.circularloop.recycling.model.RecyclingRecord;
+import com.circularloop.recycling.entity.RecyclingRecord;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
-import java.util.List;
 
 public interface RecyclingRepo extends JpaRepository<RecyclingRecord, Integer> {
 
-    List<RecyclingRecord> findByMaterial(String material);
+    Page<RecyclingRecord> findByMaterialContainingIgnoreCase(
+            String material, Pageable pageable);
 
-    List<RecyclingRecord> findByStatus(String status);
-
-    List<RecyclingRecord> findByFacilityName(String facilityName);
+    Page<RecyclingRecord> findByStatus(
+            String status, Pageable pageable);
 }
