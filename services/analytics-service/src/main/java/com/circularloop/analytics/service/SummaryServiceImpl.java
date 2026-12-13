@@ -7,6 +7,7 @@ import com.circularloop.analytics.dto.MaterialSummaryDto;
 import com.circularloop.analytics.dto.OverviewResponse;
 import com.circularloop.analytics.dto.RatesResponse;
 import com.circularloop.analytics.dto.SaveSnapshotRequest;
+import com.circularloop.analytics.exception.SnapshotNotFoundException;
 import com.circularloop.analytics.model.SummarySnapshot;
 import com.circularloop.analytics.repository.SummarySnapshotRepository;
 import java.time.LocalDate;
@@ -42,7 +43,7 @@ public class SummaryServiceImpl implements SummaryService {
     @Override
     public SummarySnapshot getSnapshotById(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Snapshot not found with id " + id));
+                .orElseThrow(() -> new SnapshotNotFoundException("Snapshot not found with id " + id));
     }
 
     @Override
