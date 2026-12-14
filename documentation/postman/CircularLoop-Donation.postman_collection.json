@@ -46,7 +46,7 @@
         "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"deviceId\": 7,\n  \"title\": \"Acer Aspire 5 Laptop\",\n  \"description\": \"Working laptop with charger for university student\",\n  \"status\": \"OPEN\",\n  \"requestedByUsername\": null\n}"
+          "raw": "{\n  \"deviceId\": 7,\n  \"title\": \"Acer Aspire 5 Laptop\",\n  \"description\": \"Working laptop with charger for university student\",\n  \"status\": \"OPEN\",\n  \"requestedByUsername\": null,\n  \"posterUsername\": \"nimal.perera\",\n  \"contactEmail\": \"nimal.perera@example.com\",\n  \"city\": \"Colombo\",\n  \"area\": \"Malabe\",\n  \"imageUrl\": \"https://example.com/images/acer-aspire.jpg\"\n}"
         },
         "url": "http://localhost:8082/api/v1/donations"
       }
@@ -58,7 +58,7 @@
         "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"deviceId\": 1,\n  \"title\": \"Dell Latitude 5420 Laptop\",\n  \"description\": \"Refurbished demo laptop ready for student donation\",\n  \"status\": \"APPROVED\",\n  \"requestedByUsername\": \"student1\"\n}"
+          "raw": "{\n  \"deviceId\": 1,\n  \"title\": \"Dell Latitude 5420 Laptop\",\n  \"description\": \"Refurbished demo laptop ready for student donation\",\n  \"status\": \"APPROVED\",\n  \"requestedByUsername\": \"student1\",\n  \"posterUsername\": \"nimal.perera\",\n  \"contactEmail\": \"nimal.perera@example.com\",\n  \"city\": \"Colombo\",\n  \"area\": \"Malabe\",\n  \"imageUrl\": \"https://example.com/images/dell-latitude.jpg\"\n}"
         },
         "url": "http://localhost:8082/api/v1/donations/1"
       }
