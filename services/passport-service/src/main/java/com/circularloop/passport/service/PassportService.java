@@ -8,6 +8,7 @@ import com.circularloop.passport.dto.PassportTimelineResponse;
 import com.circularloop.passport.model.PassportEventType;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
 
 public interface PassportService {
 
@@ -24,4 +25,6 @@ public interface PassportService {
     List<PassportEventResponse> getPartHistory(UUID partId);
 
     List<PassportSummaryResponse> listAllPassports();
+
+    Page<PassportEventResponse> listEvents(int page, int size);
 }
