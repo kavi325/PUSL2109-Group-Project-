@@ -55,7 +55,7 @@ public class ComponentService {
         passportClient.sendPassportEvent(
                 saved.getDeviceId(),
                 saved.getId(),
-                "PART_LISTED",
+                "COMPONENT_LISTED",
                 "Part listed: " + saved.getPartName() + " (" + saved.getPartType() + ")"
         );
         return saved;
@@ -162,7 +162,7 @@ public class ComponentService {
         passportClient.sendPassportEvent(
                 saved.getDeviceId(),
                 saved.getId(),
-                "PART_TRANSFERRED",
+                "COMPONENT_TRANSFERRED",
                 "Part reserved/transferred: " + saved.getPartName() + " (" + saved.getPartType() + ")"
         );
         return saved;

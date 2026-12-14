@@ -15,7 +15,7 @@ import java.util.Map;
 public class PassportClient {
 
     private static final Logger log = LoggerFactory.getLogger(PassportClient.class);
-    private static final String PASSPORT_URL = "http://localhost:8088/api/v1/passports";
+    private static final String PASSPORT_URL = "http://localhost:8088/api/v1/passports/events";
 
     private final RestTemplate restTemplate;
 
