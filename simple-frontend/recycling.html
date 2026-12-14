@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CircularLoop - Recycling</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .page-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+        .panel{background:#fff;padding:20px;margin:18px 0;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+        .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+        .panel input,.panel select{width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box}
+        button{padding:9px 13px;border:0;border-radius:6px;cursor:pointer}
+        .primary{background:#198754;color:white}.secondary{background:#e9ecef;color:#222}.danger{background:#dc3545;color:white}
+        .actions,.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+        .toolbar{margin:12px 0}
+        .toolbar input,.toolbar select{padding:9px;border:1px solid #ccc;border-radius:6px}
+        .message{padding:10px 0}
+        .table-wrap{overflow-x:auto}
+        table{width:100%;border-collapse:collapse}
+        th,td{padding:11px;text-align:left;border-bottom:1px solid #e5e5e5}
+        th{background:#f4f7f5}
+        @media(max-width:600px){.panel{padding:14px}}
+    </style>
+</head>
+<body>
+<div class="topbar">
+    <div><a href="index.html"><b>CircularLoop</b></a></div>
+    <div><a href="index.html">Home</a><a href="profile.html">Profile</a><a href="health.html">Health</a></div>
+</div>
+
+<div class="container">
+    <div class="page-heading">
+        <div><h2>Recycling Management</h2><p>Record materials received and track recycling progress.</p></div>
+        <button class="secondary" onclick="loadRecords()">Refresh</button>
+    </div>
+
+    <section class="panel">
+        <h3 id="formTitle">Add Recycling Record</h3>
+        <form id="recyclingForm">
+            <input type="hidden" id="recordId">
+            <div class="form-grid">
+                <label>Device ID<input type="number" id="deviceId" min="1" required></label>
+                <label>Facility name<input type="text" id="facilityName" required></label>
+                <label>Material
+                    <select id="material" required>
+                        <option value="METALS">METALS</option><option value="PLASTICS">PLASTICS</option>
+                        <option value="GLASS">GLASS</option><option value="CIRCUIT_BOARDS">CIRCUIT_BOARDS</option>
+                        <option value="BATTERIES">BATTERIES</option><option value="OTHER">OTHER</option>
+                    </select>
+                </label>
+                <label>Weight (kg)<input type="number" id="weight" min="0.01" step="0.01" required></label>
+                <label>Status
+                    <select id="status" required>
+                        <option value="RECEIVED">RECEIVED</option>
+                        <option value="PROCESSING">PROCESSING</option>
+                        <option value="PROCESSED">PROCESSED</option>
+                    </select>
+                </label>
+            </div>
+            <div class="actions" style="margin-top:14px">
+                <button class="primary" type="submit" id="saveButton">Add Record</button>
+                <button class="secondary" type="button" onclick="resetForm()">Clear</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h3>Recycling Records</h3>
+        <div class="toolbar">
+            <input id="searchMaterial" type="search" placeholder="Search material...">
+            <button class="secondary" onclick="searchRecords()">Search</button>
+            <select id="filterStatus">
+                <option value="">All statuses</option><option>RECEIVED</option><option>PROCESSING</option><option>PROCESSED</option>
+            </select>
+            <button class="secondary" onclick="filterRecords()">Filter</button>
+            <button class="secondary" onclick="loadRecords()">Show all</button>
+        </div>
+        <p class="message" id="message" aria-live="polite">Loading recycling records...</p>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>ID</th><th>Device</th><th>Facility</th><th>Material</th><th>Weight (kg)</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="recordRows"></tbody>
+            </table>
+        </div>
+        <div class="toolbar">
+            <button class="secondary" onclick="changePage(-1)">Previous</button>
+            <span id="pageInfo">Page 1</span>
+            <button class="secondary" onclick="changePage(1)">Next</button>
+        </div>
+    </section>
+</div>
+
+<script>
+const API = "http://localhost:8086/api/v1/recycling-records";
+const pageSize = 5;
+let currentPage = 0, currentMode = "all", currentTerm = "";
+const message = document.getElementById("message");
+const rows = document.getElementById("recordRows");
+
+function showMessage(text){message.textContent=text;}
+function escapeHtml(value){
+    return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+async function request(url,options={}){
+    const response=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
+    if(!response.ok){const detail=await response.text();throw new Error(detail||`Request failed (${response.status})`);}
+    if(response.status===204)return null;
+    return response.json();
+}
+function resetForm(){
+    document.getElementById("recyclingForm").reset();
+    document.getElementById("recordId").value="";
+    document.getElementById("formTitle").textContent="Add Recycling Record";
+    document.getElementById("saveButton").textContent="Add Record";
+}
+function renderRecords(data){
+    const records=Array.isArray(data)?data:(data.content||[]);
+    rows.innerHTML="";
+    if(!records.length){showMessage("No recycling records found.");return;}
+    showMessage(`Loaded ${records.length} recycling record(s).`);
+    records.forEach(r=>{
+        const tr=document.createElement("tr");
+        tr.innerHTML=`
+            <td>${escapeHtml(r.id)}</td><td>${escapeHtml(r.deviceId)}</td>
+            <td>${escapeHtml(r.facilityName)}</td><td>${escapeHtml(r.material)}</td>
+            <td>${escapeHtml(r.weight)}</td><td>${escapeHtml(r.status)}</td>
+            <td><div class="actions">
+                <button class="secondary" data-action="edit" data-id="${escapeHtml(r.id)}">Edit</button>
+                <button class="danger" data-action="delete" data-id="${escapeHtml(r.id)}">Delete</button>
+            </div></td>`;
+        rows.appendChild(tr);
+    });
+    document.getElementById("pageInfo").textContent=`Page ${currentPage+1}`;
+}
+async function loadRecords(){
+    currentMode="all";currentTerm="";rows.innerHTML="";showMessage("Loading recycling records...");
+    try{renderRecords(await request(`${API}?page=${currentPage}&size=${pageSize}&sortBy=id&dir=asc`));}
+    catch(e){showMessage(`Could not load records: ${e.message}. Check that Recycling Service is running on port 8086.`);}
+}
+async function searchRecords(){
+    const term=document.getElementById("searchMaterial").value.trim();
+    if(!term)return loadRecords();
+    currentMode="search";currentTerm=term;currentPage=0;rows.innerHTML="";showMessage("Searching...");
+    try{renderRecords(await request(`${API}/search?material=${encodeURIComponent(term)}&page=0&size=${pageSize}&sortBy=id&dir=asc`));}
+    catch(e){showMessage(`Search failed: ${e.message}`);}
+}
+async function filterRecords(){
+    const status=document.getElementById("filterStatus").value;
+    if(!status)return loadRecords();
+    currentMode="filter";currentTerm=status;currentPage=0;rows.innerHTML="";showMessage("Filtering...");
+    try{renderRecords(await request(`${API}/status?name=${encodeURIComponent(status)}&page=0&size=${pageSize}&sortBy=id&dir=asc`));}
+    catch(e){showMessage(`Filter failed: ${e.message}`);}
+}
+async function changePage(delta){
+    currentPage=Math.max(0,currentPage+delta);
+    if(currentMode==="all")return loadRecords();
+    const url=currentMode==="search"
+        ?`${API}/search?material=${encodeURIComponent(currentTerm)}&page=${currentPage}&size=${pageSize}&sortBy=id&dir=asc`
+        :`${API}/status?name=${encodeURIComponent(currentTerm)}&page=${currentPage}&size=${pageSize}&sortBy=id&dir=asc`;
+    showMessage("Loading...");
+    try{renderRecords(await request(url));}catch(e){showMessage(`Could not load page: ${e.message}`);}
+}
+document.getElementById("recyclingForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+    const id=document.getElementById("recordId").value;
+    const payload={
+        deviceId:Number(document.getElementById("deviceId").value),
+        facilityName:document.getElementById("facilityName").value.trim(),
+        material:document.getElementById("material").value,
+        weight:Number(document.getElementById("weight").value),
+        status:document.getElementById("status").value
+    };
+    try{
+        await request(id?`${API}/${id}`:API,{method:id?"PUT":"POST",body:JSON.stringify(payload)});
+        resetForm();currentPage=0;await loadRecords();showMessage(id?"Recycling record updated.":"Recycling record added.");
+    }catch(err){showMessage(`Save failed: ${err.message}`);}
+});
+rows.addEventListener("click",async e=>{
+    const button=e.target.closest("button[data-action]");if(!button)return;
+    const id=button.dataset.id;
+    if(button.dataset.action==="delete"){
+        if(!confirm(`Delete recycling record ${id}?`))return;
+        try{await request(`${API}/${id}`,{method:"DELETE"});await loadRecords();showMessage("Record deleted.");}
+        catch(err){showMessage(`Delete failed: ${err.message}`);}
+    }else{
+        try{
+            const r=await request(`${API}/${id}`);
+            document.getElementById("recordId").value=r.id;
+            document.getElementById("deviceId").value=r.deviceId;
+            document.getElementById("facilityName").value=r.facilityName;
+            document.getElementById("material").value=r.material;
+            document.getElementById("weight").value=r.weight;
+            document.getElementById("status").value=r.status;
+            document.getElementById("formTitle").textContent=`Edit Recycling Record #${r.id}`;
+            document.getElementById("saveButton").textContent="Update Record";
+            window.scrollTo({top:0,behavior:"smooth"});
+        }catch(err){showMessage(`Could not open record: ${err.message}`);}
+    }
+});
+loadRecords();
+</script>
+</body>
+</html>
