@@ -1,5 +1,5 @@
 
-package com.circularloop.recycling.model;
+package com.circularloop.recycling.entity;
 
 import jakarta.persistence.*;
 
@@ -15,7 +15,7 @@ public class RecyclingRecord {
     private String facilityName;
     private String material;
     private Double weight;
-    private String status = "RECEIVED";
+    private String status;
 
     public RecyclingRecord() {
     }
