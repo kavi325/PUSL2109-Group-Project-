@@ -1,0 +1,16 @@
+$kind: http-request
+url: http://localhost:8087/api/v1/facilities/6
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "Galle Scrap Traders",
+      "city": "Galle",
+      "type": "RECYCLING_FACILITY",
+      "contactEmail": "galle.scrap@circularloop.lk",
+      "verificationStatus": "VERIFIED"
+    }
+order: 11000

@@ -1,0 +1,16 @@
+$kind: http-request
+url: http://localhost:8087/api/v1/facilities/9999
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "Ghost",
+      "city": "Nowhere",
+      "type": "REPAIR_SHOP",
+      "contactEmail": "ghost@example.com",
+      "verificationStatus": "PENDING"
+    }
+order: 12000

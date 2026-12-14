@@ -1,0 +1,10 @@
+$kind: http-request
+url: http://localhost:8087/api/v1/facilities/search?name=repair&page=0&size=5&sortBy=id&dir=asc
+method: GET
+queryParams:
+  name: repair
+  page: "0"
+  size: "5"
+  sortBy: id
+  dir: asc
+order: 5000

@@ -1,0 +1,16 @@
+$kind: http-request
+url: http://localhost:8087/api/v1/facilities/5
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "Kandy Quick Repair",
+      "city": "Kandy",
+      "type": "REPAIR_SHOP",
+      "contactEmail": "kandy.repair@circularloop.lk",
+      "verificationStatus": "VERIFIED"
+    }
+order: 10000
