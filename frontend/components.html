@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CircularLoop — Component Exchange</title>
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --surface: #ffffff;
+      --primary: #0f766e;
+      --primary-hover: #0d625b;
+      --border: #dce3e1;
+      --text: #1e293b;
+      --muted: #64748b;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --error-bg: #fee2e2;
+      --error-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      color: var(--primary);
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+    }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .alert.success {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid #86efac;
+    }
+
+    .alert.error {
+      display: block;
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid #fca5a5;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+
+    button {
+      padding: 9px 15px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      transition: background 0.15s ease;
+    }
+
+    button:hover:not(:disabled) { background: var(--primary-hover); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    button.secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    button.secondary:hover:not(:disabled) { background: #cbd5e1; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .toolbar input { flex: 1; min-width: 180px; }
+    .toolbar select { width: auto; min-width: 160px; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .badge-available { background: #dcfce7; color: #166534; }
+    .badge-reserved { background: #fef3c7; color: #92400e; }
+    .badge-working { background: #dbeafe; color: #1e40af; }
+    .badge-untested { background: #f1f5f9; color: #475569; }
+
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .pagination-controls { display: flex; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Component Exchange</h1>
+      <p>Browse, add, and reserve tested spare parts from harvested devices.</p>
+    </header>
+
+    <div id="alertBox" class="alert" role="alert"></div>
+
+    <section class="card">
+      <h2>Add New Component</h2>
+      <form id="addForm" class="form-grid">
+        <div>
+          <label for="deviceId">Device ID</label>
+          <input id="deviceId" type="number" min="1" required placeholder="e.g. 1" />
+        </div>
+        <div>
+          <label for="partName">Part Name</label>
+          <input id="partName" type="text" required placeholder="e.g. 16GB DDR4 RAM" />
+        </div>
+        <div>
+          <label for="partType">Part Type</label>
+          <select id="partType" required>
+            <option value="RAM">RAM</option>
+            <option value="STORAGE">STORAGE</option>
+            <option value="SCREEN">SCREEN</option>
+            <option value="BATTERY">BATTERY</option>
+            <option value="KEYBOARD">KEYBOARD</option>
+            <option value="HOUSING">HOUSING</option>
+            <option value="OTHER">OTHER</option>
+          </select>
+        </div>
+        <div>
+          <label for="testStatus">Test Status</label>
+          <select id="testStatus">
+            <option value="TESTED_WORKING">TESTED_WORKING</option>
+            <option value="UNTESTED">UNTESTED</option>
+            <option value="DAMAGED">DAMAGED</option>
+          </select>
+        </div>
+        <div>
+          <label for="availability">Availability</label>
+          <select id="availability">
+            <option value="AVAILABLE">AVAILABLE</option>
+            <option value="RESERVED">RESERVED</option>
+          </select>
+        </div>
+        <div>
+          <button type="submit">Add Part</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Available Spare Parts</h2>
+      <div class="toolbar">
+        <input id="searchInput" type="text" placeholder="Search by part name..." />
+        <select id="availabilityFilter">
+          <option value="">All Availability</option>
+          <option value="AVAILABLE">AVAILABLE</option>
+          <option value="RESERVED">RESERVED</option>
+        </select>
+        <button id="searchBtn" type="button">Search</button>
+        <button id="resetBtn" type="button" class="secondary">Reset</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Device ID</th>
+              <th>Part Name</th>
+              <th>Type</th>
+              <th>Test Status</th>
+              <th>Availability</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="partsBody">
+            <tr><td colspan="7">Loading components...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        <span id="pageInfo">Page 1 of 1</span>
+        <div class="pagination-controls">
+          <button id="prevBtn" type="button" class="secondary">Previous</button>
+          <button id="nextBtn" type="button" class="secondary">Next</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const API_BASE = "http://localhost:8083/api/v1/components";
+    const PAGE_SIZE = 5;
+
+    let currentPage = 0;
+    let totalPages = 1;
+
+    const alertBox = document.getElementById("alertBox");
+    const partsBody = document.getElementById("partsBody");
+    const pageInfo = document.getElementById("pageInfo");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const searchInput = document.getElementById("searchInput");
+    const availabilityFilter = document.getElementById("availabilityFilter");
+
+    function showAlert(message, type) {
+      alertBox.textContent = message;
+      alertBox.className = `alert ${type}`;
+    }
+
+    function clearAlert() {
+      alertBox.className = "alert";
+      alertBox.textContent = "";
+    }
+
+    async function loadComponents() {
+      const params = new URLSearchParams({
+        page: currentPage,
+        size: PAGE_SIZE,
+        sortBy: "id",
+        dir: "asc"
+      });
+
+      const partName = searchInput.value.trim();
+      const availability = availabilityFilter.value;
+      if (partName) params.set("partName", partName);
+      if (availability) params.set("availability", availability);
+
+      try {
+        const res = await fetch(`${API_BASE}?${params.toString()}`);
+        const data = await res.json();
+        if (!res.ok) {
+          showAlert(data.message || "Failed to load components.", "error");
+          return;
+        }
+
+        totalPages = Math.max(data.totalPages || 1, 1);
+        renderTable(data.content || []);
+        pageInfo.textContent = `Page ${currentPage + 1} of ${totalPages} (${data.totalElements || 0} total)`;
+        prevBtn.disabled = currentPage <= 0;
+        nextBtn.disabled = currentPage + 1 >= totalPages;
+      } catch (err) {
+        showAlert("Cannot connect to Component Service at http://localhost:8083.", "error");
+      }
+    }
+
+    function renderTable(items) {
+      if (items.length === 0) {
+        partsBody.innerHTML = '<tr><td colspan="7">No components found.</td></tr>';
+        return;
+      }
+
+      partsBody.innerHTML = items.map(item => `
+        <tr>
+          <td>${item.id}</td>
+          <td>${item.deviceId}</td>
+          <td>${escapeHtml(item.partName)}</td>
+          <td>${escapeHtml(item.partType)}</td>
+          <td>
+            <span class="badge ${item.testStatus === "TESTED_WORKING" ? "badge-working" : "badge-untested"}">
+              ${escapeHtml(item.testStatus)}
+            </span>
+          </td>
+          <td>
+            <span class="badge ${item.availability === "AVAILABLE" ? "badge-available" : "badge-reserved"}">
+              ${escapeHtml(item.availability)}
+            </span>
+          </td>
+          <td>
+            <button type="button" onclick="reservePart(${item.id})">Reserve</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function reservePart(id) {
+      clearAlert();
+      try {
+        const res = await fetch(`${API_BASE}/${id}/reserve`, { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) {
+          showAlert(data.message || `Failed to reserve component #${id}.`, "error");
+          return;
+        }
+        showAlert(`Component #${id} (${data.partName}) reserved successfully.`, "success");
+        loadComponents();
+      } catch (err) {
+        showAlert("Network error while reserving component.", "error");
+      }
+    }
+
+    document.getElementById("addForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAlert();
+
+      const payload = {
+        deviceId: Number(document.getElementById("deviceId").value),
+        partName: document.getElementById("partName").value.trim(),
+        partType: document.getElementById("partType").value,
+        testStatus: document.getElementById("testStatus").value,
+        availability: document.getElementById("availability").value
+      };
+
+      try {
+        const res = await fetch(API_BASE, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showAlert(data.message || "Failed to add component.", "error");
+          return;
+        }
+        showAlert(`Added "${data.partName}" (ID #${data.id}).`, "success");
+        e.target.reset();
+        currentPage = 0;
+        loadComponents();
+      } catch (err) {
+        showAlert("Network error while adding component.", "error");
+      }
+    });
+
+    document.getElementById("searchBtn").addEventListener("click", () => {
+      currentPage = 0;
+      loadComponents();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      searchInput.value = "";
+      availabilityFilter.value = "";
+      currentPage = 0;
+      clearAlert();
+      loadComponents();
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (currentPage > 0) {
+        currentPage--;
+        loadComponents();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (currentPage + 1 < totalPages) {
+        currentPage++;
+        loadComponents();
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    loadComponents();
+  </script>
+</body>
+</html>
