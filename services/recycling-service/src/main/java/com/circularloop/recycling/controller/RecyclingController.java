@@ -1,13 +1,12 @@
 
 package com.circularloop.recycling.controller;
 
-import com.circularloop.recycling.model.RecyclingRecord;
+import com.circularloop.recycling.entity.RecyclingRecord;
 import com.circularloop.recycling.service.RecyclingService;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/recycling-records")
@@ -21,37 +20,54 @@ public class RecyclingController {
     }
 
     @GetMapping
-    public ResponseEntity<List<RecyclingRecord>> getAllRecords() {
-        return ResponseEntity.ok(recyclingService.getAllRecords());
+    public ResponseEntity<Page<RecyclingRecord>> getAllRecords(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String dir) {
+
+        return ResponseEntity.ok(
+                recyclingService.getAllRecords(page, size, sortBy, dir));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<?> getRecordById(@PathVariable Integer id) {
         try {
-            return ResponseEntity.ok(recyclingService.getRecordById(id));
-        } catch (RuntimeException e) {
+            return ResponseEntity.ok(
+                    recyclingService.getRecordById(id));
+        } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body("Recycling record not found");
+                    .body(e.getMessage());
         }
     }
 
     @PostMapping
-    public ResponseEntity<RecyclingRecord> createRecord(
+    public ResponseEntity<?> createRecord(
             @RequestBody RecyclingRecord record) {
-        RecyclingRecord savedRecord = recyclingService.createRecord(record);
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedRecord);
+        try {
+            RecyclingRecord created =
+                    recyclingService.createRecord(record);
+
+            return ResponseEntity.status(HttpStatus.CREATED).body(created);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<?> updateRecord(
             @PathVariable Integer id,
-            @RequestBody RecyclingRecord record) {
+            @RequestBody RecyclingRecord updatedRecord) {
         try {
             return ResponseEntity.ok(
-                    recyclingService.updateRecord(id, record));
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body("Recycling record not found");
+                    recyclingService.updateRecord(id, updatedRecord));
+        } catch (IllegalArgumentException e) {
+            if (e.getMessage().equals("Recycling record not found")) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(e.getMessage());
+            }
+
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 
@@ -60,35 +76,35 @@ public class RecyclingController {
         try {
             recyclingService.deleteRecord(id);
             return ResponseEntity.noContent().build();
-        } catch (RuntimeException e) {
+        } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body("Recycling record not found");
+                    .body(e.getMessage());
         }
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<RecyclingRecord>> searchByMaterial(
-            @RequestParam String material) {
+    public ResponseEntity<Page<RecyclingRecord>> searchByMaterial(
+            @RequestParam String material,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String dir) {
+
         return ResponseEntity.ok(
-                recyclingService.searchByMaterial(material));
+                recyclingService.searchByMaterial(
+                        material, page, size, sortBy, dir));
     }
 
     @GetMapping("/status")
-    public ResponseEntity<List<RecyclingRecord>> filterByStatus(
-            @RequestParam String name) {
-        return ResponseEntity.ok(
-                recyclingService.filterByStatus(name));
-    }
+    public ResponseEntity<Page<RecyclingRecord>> filterByStatus(
+            @RequestParam String name,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String dir) {
 
-    @PutMapping("/{id}/status")
-    public ResponseEntity<?> updateStatus(
-            @PathVariable Integer id,
-            @RequestParam String status) {
-        try {
-            return ResponseEntity.ok(
-                    recyclingService.updateStatus(id, status));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.ok(
+                recyclingService.filterByStatus(
+                        name, page, size, sortBy, dir));
     }
 }

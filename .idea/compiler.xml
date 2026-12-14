@@ -8,7 +8,6 @@
         <outputRelativeToContentRoot value="true" />
         <module name="analyticsservice" />
         <module name="device-registry" />
-        <module name="repair-service" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
@@ -20,7 +19,8 @@
       <module name="donation-service" target="1.5" />
       <module name="facility-service" target="1.5" />
       <module name="passport-service" target="1.5" />
-      <module name="recycling-service" target="1.5" />
+      <module name="recycling-service" target="21" />
+      <module name="repair-service" target="21" />
     </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
@@ -28,6 +28,7 @@
       <module name="analyticsservice" options="-parameters" />
       <module name="device-registry" options="-parameters" />
       <module name="device-service" options="-parameters" />
+      <module name="recycling-service" options="-parameters" />
       <module name="repair-service" options="-parameters" />
     </option>
   </component>

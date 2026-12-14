@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CircularLoop - Repair & Refurbishment</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .page-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+        .panel{background:#fff;padding:20px;margin:18px 0;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+        .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+        .panel input,.panel select{width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box}
+        .panel button,button{padding:9px 13px;border:0;border-radius:6px;cursor:pointer}
+        .primary{background:#198754;color:white}.secondary{background:#e9ecef;color:#222}.danger{background:#dc3545;color:white}
+        .actions{display:flex;gap:6px;flex-wrap:wrap}
+        .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+        .toolbar input,.toolbar select{padding:9px;border:1px solid #ccc;border-radius:6px}
+        .message{padding:10px 0}
+        .table-wrap{overflow-x:auto}
+        table{width:100%;border-collapse:collapse}
+        th,td{padding:11px;text-align:left;border-bottom:1px solid #e5e5e5}
+        th{background:#f4f7f5}
+        .status{font-weight:600}
+        @media(max-width:600px){.panel{padding:14px}}
+    </style>
+</head>
+<body>
+<div class="topbar">
+    <div><a href="index.html"><b>CircularLoop</b></a></div>
+    <div><a href="index.html">Home</a><a href="profile.html">Profile</a><a href="health.html">Health</a></div>
+</div>
+
+<div class="container">
+    <div class="page-heading">
+        <div>
+            <h2>Repair &amp; Refurbishment</h2>
+            <p>Manage technician repair jobs and routing decisions.</p>
+        </div>
+        <button class="secondary" onclick="loadRepairs()">Refresh</button>
+    </div>
+
+    <section class="panel">
+        <h3 id="formTitle">Create Repair Job</h3>
+        <form id="repairForm">
+            <input type="hidden" id="repairId">
+            <div class="form-grid">
+                <label>Device ID<input type="number" id="deviceId" min="1" required></label>
+                <label>Technician username<input type="text" id="technicianUsername" required></label>
+                <label>Problem description<input type="text" id="problem" required></label>
+                <label>Status
+                    <select id="status" required>
+                        <option value="PENDING_ASSESSMENT">PENDING_ASSESSMENT</option>
+                        <option value="ASSESSED">ASSESSED</option>
+                        <option value="IN_REPAIR">IN_REPAIR</option>
+                        <option value="COMPLETED">COMPLETED</option>
+                        <option value="UNREPAIRABLE">UNREPAIRABLE</option>
+                    </select>
+                </label>
+                <label>Routing decision
+                    <select id="routingDecision" required>
+                        <option value="REPAIR">REPAIR</option>
+                        <option value="REFURBISH">REFURBISH</option>
+                        <option value="DONATE">DONATE</option>
+                        <option value="HARVEST">HARVEST</option>
+                        <option value="RECYCLE">RECYCLE</option>
+                    </select>
+                </label>
+            </div>
+            <div class="actions" style="margin-top:14px">
+                <button class="primary" type="submit" id="saveButton">Create Job</button>
+                <button class="secondary" type="button" onclick="resetForm()">Clear</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h3>Repair Jobs</h3>
+        <div class="toolbar">
+            <input id="searchProblem" type="search" placeholder="Search problem...">
+            <button class="secondary" onclick="searchRepairs()">Search</button>
+            <select id="filterStatus">
+                <option value="">All statuses</option>
+                <option>PENDING_ASSESSMENT</option><option>ASSESSED</option>
+                <option>IN_REPAIR</option><option>COMPLETED</option><option>UNREPAIRABLE</option>
+            </select>
+            <button class="secondary" onclick="filterRepairs()">Filter</button>
+            <button class="secondary" onclick="loadRepairs()">Show all</button>
+        </div>
+        <p class="message" id="message" aria-live="polite">Loading repair jobs...</p>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>ID</th><th>Device</th><th>Technician</th><th>Problem</th><th>Status</th><th>Decision</th><th>Actions</th></tr></thead>
+                <tbody id="repairRows"></tbody>
+            </table>
+        </div>
+        <div class="toolbar">
+            <button class="secondary" onclick="changePage(-1)">Previous</button>
+            <span id="pageInfo">Page 1</span>
+            <button class="secondary" onclick="changePage(1)">Next</button>
+        </div>
+    </section>
+</div>
+
+<script>
+const API = "http://localhost:8085/api/v1/repairs";
+let currentPage = 0;
+const pageSize = 5;
+let currentMode = "all";
+let currentTerm = "";
+const message = document.getElementById("message");
+const rows = document.getElementById("repairRows");
+
+function showMessage(text) { message.textContent = text; }
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function resetForm() {
+    document.getElementById("repairForm").reset();
+    document.getElementById("repairId").value = "";
+    document.getElementById("formTitle").textContent = "Create Repair Job";
+    document.getElementById("saveButton").textContent = "Create Job";
+}
+async function request(url, options = {}) {
+    const response = await fetch(url, {
+        ...options,
+        headers: {"Content-Type":"application/json", ...(options.headers || {})}
+    });
+    if (!response.ok) {
+        const detail = await response.text();
+        throw new Error(detail || `Request failed (${response.status})`);
+    }
+    if (response.status === 204) return null;
+    return response.json();
+}
+function renderRepairs(data) {
+    const repairs = Array.isArray(data) ? data : (data.content || []);
+    rows.innerHTML = "";
+    if (!repairs.length) {
+        showMessage("No repair jobs found.");
+        return;
+    }
+    showMessage(`Loaded ${repairs.length} repair job(s).`);
+    repairs.forEach(r => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${escapeHtml(r.id)}</td><td>${escapeHtml(r.deviceId)}</td>
+            <td>${escapeHtml(r.technicianUsername)}</td><td>${escapeHtml(r.problem)}</td>
+            <td class="status">${escapeHtml(r.status)}</td><td>${escapeHtml(r.routingDecision)}</td>
+            <td><div class="actions">
+                <button class="secondary" data-action="edit" data-id="${escapeHtml(r.id)}">Edit</button>
+                <button class="danger" data-action="delete" data-id="${escapeHtml(r.id)}">Delete</button>
+            </div></td>`;
+        rows.appendChild(tr);
+    });
+    document.getElementById("pageInfo").textContent = `Page ${currentPage + 1}`;
+}
+async function loadRepairs() {
+    currentMode = "all";
+    currentTerm = "";
+    currentPage = Math.max(0, currentPage);
+    rows.innerHTML = "";
+    showMessage("Loading repair jobs...");
+    try {
+        const data = await request(`${API}?page=${currentPage}&size=${pageSize}&sortBy=id&dir=asc`);
+        renderRepairs(data);
+    } catch (e) {
+        showMessage(`Could not load repair jobs: ${e.message}. Check that Repair Service is running on port 8085.`);
+    }
+}
+async function searchRepairs() {
+    const term = document.getElementById("searchProblem").value.trim();
+    if (!term) return loadRepairs();
+    currentMode = "search"; currentTerm = term; currentPage = 0;
+    rows.innerHTML = ""; showMessage("Searching...");
+    try {
+        const data = await request(`${API}/search?problem=${encodeURIComponent(term)}&page=0&size=${pageSize}&sortBy=id&dir=asc`);
+        renderRepairs(data);
+    } catch (e) { showMessage(`Search failed: ${e.message}`); }
+}
+async function filterRepairs() {
+    const status = document.getElementById("filterStatus").value;
+    if (!status) return loadRepairs();
+    currentMode = "filter"; currentTerm = status; currentPage = 0;
+    rows.innerHTML = ""; showMessage("Filtering...");
+    try {
+        const data = await request(`${API}/status?status=${encodeURIComponent(status)}&page=0&size=${pageSize}&sortBy=id&dir=asc`);
+        renderRepairs(data);
+    } catch (e) { showMessage(`Filter failed: ${e.message}`); }
+}
+async function changePage(delta) {
+    currentPage = Math.max(0, currentPage + delta);
+    if (currentMode === "all") return loadRepairs();
+    const url = currentMode === "search"
+        ? `${API}/search?problem=${encodeURIComponent(currentTerm)}&page=${currentPage}&size=${pageSize}&sortBy=id&dir=asc`
+        : `${API}/status?status=${encodeURIComponent(currentTerm)}&page=${currentPage}&size=${pageSize}&sortBy=id&dir=asc`;
+    showMessage("Loading...");
+    try { renderRepairs(await request(url)); }
+    catch (e) { showMessage(`Could not load page: ${e.message}`); }
+}
+document.getElementById("repairForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const id = document.getElementById("repairId").value;
+    const payload = {
+        deviceId: Number(document.getElementById("deviceId").value),
+        technicianUsername: document.getElementById("technicianUsername").value.trim(),
+        problem: document.getElementById("problem").value.trim(),
+        status: document.getElementById("status").value,
+        routingDecision: document.getElementById("routingDecision").value
+    };
+    try {
+        await request(id ? `${API}/${id}` : API, {
+            method: id ? "PUT" : "POST", body: JSON.stringify(payload)
+        });
+        resetForm(); currentPage = 0; await loadRepairs();
+        showMessage(id ? "Repair job updated." : "Repair job created.");
+    } catch (err) { showMessage(`Save failed: ${err.message}`); }
+});
+rows.addEventListener("click", async e => {
+    const button = e.target.closest("button[data-action]");
+    if (!button) return;
+    const id = button.dataset.id;
+    if (button.dataset.action === "delete") {
+        if (!confirm(`Delete repair job ${id}?`)) return;
+        try { await request(`${API}/${id}`, {method:"DELETE"}); await loadRepairs(); showMessage("Repair job deleted."); }
+        catch (err) { showMessage(`Delete failed: ${err.message}`); }
+    } else {
+        try {
+            const r = await request(`${API}/${id}`);
+            document.getElementById("repairId").value = r.id;
+            document.getElementById("deviceId").value = r.deviceId;
+            document.getElementById("technicianUsername").value = r.technicianUsername;
+            document.getElementById("problem").value = r.problem;
+            document.getElementById("status").value = r.status;
+            document.getElementById("routingDecision").value = r.routingDecision;
+            document.getElementById("formTitle").textContent = `Edit Repair Job #${r.id}`;
+            document.getElementById("saveButton").textContent = "Update Job";
+            window.scrollTo({top:0,behavior:"smooth"});
+        } catch (err) { showMessage(`Could not open repair job: ${err.message}`); }
+    }
+});
+loadRepairs();
+</script>
+</body>
+</html>
