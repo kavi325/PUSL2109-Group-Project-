@@ -16,6 +16,9 @@ import com.circularloop.passport.repository.PassportRepository;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -136,6 +139,16 @@ public class PassportServiceImpl implements PassportService {
                         .thenComparing(Passport::getId))
                 .map(this::toSummaryResponse)
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<PassportEventResponse> listEvents(int page, int size) {
+        return passportEventRepository.findAll(PageRequest.of(
+                        page,
+                        size,
+                        Sort.by(Sort.Direction.DESC, "occurredAt")))
+                .map(this::toEventResponse);
     }
 
     private PassportTimelineResponse buildTimeline(

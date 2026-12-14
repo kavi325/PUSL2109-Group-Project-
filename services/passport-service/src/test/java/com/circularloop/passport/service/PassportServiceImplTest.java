@@ -27,6 +27,10 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -385,6 +389,43 @@ class PassportServiceImplTest {
         assertFalse(summaries.getLast().closed());
         assertEquals(2L, summaries.getLast().eventCount());
         assertNotNull(summaries.getLast().createdAt());
+    }
+
+    @Test
+    void listEventsReturnsPageOrderedByOccurrenceDescending() {
+        Passport passport = passport(passportId, deviceId, createdAt);
+        PassportEvent event = event(
+                passport,
+                UUID.randomUUID(),
+                PassportEventType.REPAIRED,
+                null,
+                Instant.parse("2026-01-02T10:00:00Z"));
+        when(passportEventRepository.findAll(PageRequest.of(
+                0, 5, Sort.by(Sort.Direction.DESC, "occurredAt"))))
+                .thenReturn(new PageImpl<>(List.of(event), PageRequest.of(
+                        0, 5, Sort.by(Sort.Direction.DESC, "occurredAt")), 1));
+
+        Page<PassportEventResponse> response = passportService.listEvents(0, 5);
+
+        assertEquals(1, response.getTotalElements());
+        assertEquals(1, response.getContent().size());
+        assertEquals(event.getId(), response.getContent().getFirst().id());
+        assertEquals(PassportEventType.REPAIRED, response.getContent().getFirst().eventType());
+        verify(passportEventRepository).findAll(PageRequest.of(
+                0, 5, Sort.by(Sort.Direction.DESC, "occurredAt")));
+    }
+
+    @Test
+    void listEventsReturnsEmptyPageWhenNoEventsExist() {
+        PageRequest pageable = PageRequest.of(
+                0, 5, Sort.by(Sort.Direction.DESC, "occurredAt"));
+        when(passportEventRepository.findAll(pageable))
+                .thenReturn(Page.empty(pageable));
+
+        Page<PassportEventResponse> response = passportService.listEvents(0, 5);
+
+        assertTrue(response.isEmpty());
+        assertEquals(0, response.getTotalElements());
     }
 
     private Passport passport(UUID id, UUID device, Instant created) {

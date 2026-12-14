@@ -25,6 +25,9 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -61,6 +64,34 @@ class PassportControllerTest {
                 .andExpect(jsonPath("$[0].passportId").value(passportId.toString()))
                 .andExpect(jsonPath("$[0].deviceId").value(deviceId.toString()))
                 .andExpect(jsonPath("$[0].eventCount").value(1));
+    }
+
+    @Test
+    void getV1EventsReturnsOkWithEmptyPage() throws Exception {
+        PageRequest pageable = PageRequest.of(0, 5);
+        when(passportService.listEvents(0, 5)).thenReturn(Page.empty(pageable));
+
+        mockMvc.perform(get("/api/v1/passports/events")
+                        .param("page", "0")
+                        .param("size", "5"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.content").isEmpty())
+                .andExpect(jsonPath("$.number").value(0))
+                .andExpect(jsonPath("$.size").value(5))
+                .andExpect(jsonPath("$.totalElements").value(0));
+    }
+
+    @Test
+    void getEventsUsesDefaultPageAndSize() throws Exception {
+        when(passportService.listEvents(0, 20))
+                .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
+
+        mockMvc.perform(get(BASE_PATH + "/events"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.number").value(0))
+                .andExpect(jsonPath("$.size").value(20));
     }
 
     @Test
