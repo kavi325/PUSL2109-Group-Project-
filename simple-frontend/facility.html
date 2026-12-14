@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CircularLoop - Facilities</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <a href="index.html"><b>CircularLoop</b></a>
+      <a href="facility.html">Facilities</a>
+    </div>
+    <div id="userArea"></div>
+  </div>
+
+  <div class="container">
+    <div class="hero">
+      <h2>Facility Directory</h2>
+      <p>Collection points, repair shops, recovery centres and recycling facilities. A new facility starts as PENDING and must be verified before it is trusted.</p>
+    </div>
+
+    <div class="card" style="max-width: 100%; margin: 20px 0;">
+      <h3>Add Facility</h3>
+      <label>Name</label>
+      <input type="text" id="name" placeholder="e.g. FixIt Repair Shop">
+
+      <label>City</label>
+      <input type="text" id="city" placeholder="e.g. Negombo">
+
+      <label>Type</label>
+      <select id="type" style="width: 100%; margin-top: 6px; padding: 10px;">
+        <option value="COLLECTION_POINT">COLLECTION_POINT</option>
+        <option value="REPAIR_SHOP">REPAIR_SHOP</option>
+        <option value="RECOVERY_CENTRE">RECOVERY_CENTRE</option>
+        <option value="RECYCLING_FACILITY">RECYCLING_FACILITY</option>
+      </select>
+
+      <label>Contact Email</label>
+      <input type="text" id="contactEmail" placeholder="e.g. shop@example.com">
+
+      <button onclick="createFacility()">Add Facility</button>
+      <div id="formMessage" class="message"></div>
+    </div>
+
+    <div class="hero" style="margin-top: 20px;">
+      <h3>All Facilities</h3>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;">
+        <input type="text" id="searchName" placeholder="Search by name..." style="width: 240px; margin-top: 0;">
+        <button onclick="searchFacilities()" style="width: auto; margin-top: 0; padding: 10px 16px;">Search</button>
+
+        <select id="statusFilter" onchange="filterByStatus()">
+          <option value="">All Statuses</option>
+          <option value="PENDING">PENDING</option>
+          <option value="VERIFIED">VERIFIED</option>
+          <option value="REJECTED">REJECTED</option>
+        </select>
+
+        <button onclick="resetFilters()" style="width: auto; margin-top: 0; padding: 10px 16px; background: #4b5563;">Reset</button>
+      </div>
+
+      <div id="stateMessage" class="message">Loading...</div>
+
+      <table id="facilitiesTable" style="display: none;">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>City</th>
+            <th>Type</th>
+            <th>Contact Email</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="facilitiesBody"></tbody>
+      </table>
+
+      <div style="display: flex; gap: 10px; align-items: center; margin-top: 16px;">
+        <button id="prevBtn" onclick="changePage(-1)" style="width: auto; margin-top: 0; padding: 8px 14px;">Previous</button>
+        <span id="pageInfo">Page 1</span>
+        <button id="nextBtn" onclick="changePage(1)" style="width: auto; margin-top: 0; padding: 8px 14px;">Next</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const API_BASE = "http://localhost:8087/api/v1/facilities";
+let currentPage = 0;
+const pageSize = 5;
+let totalPages = 1;
+let currentMode = "all";
+let loaded = {};   // facilities on the current page, by id
+
+const username = localStorage.getItem("username");
+const authorities = localStorage.getItem("authorities");
+const userArea = document.getElementById("userArea");
+
+if (username) {
+  userArea.innerHTML = username + " (" + authorities + ") " +
+    '<a href="profile.html">Profile</a>' +
+    '<a href="admin.html">Admin</a>' +
+    '<a href="health.html">Health</a>' +
+    '<a href="#" onclick="logout()">Logout</a>';
+} else {
+  userArea.innerHTML = '<a href="login.html">Login</a><a href="register.html">Register</a>';
+}
+
+function logout() {
+  localStorage.clear();
+  sessionStorage.clear();
+  window.location.href = "index.html";
+}
+
+async function loadFacilities() {
+  const stateMessage = document.getElementById("stateMessage");
+  const table = document.getElementById("facilitiesTable");
+  const tbody = document.getElementById("facilitiesBody");
+
+  // Loading state
+  stateMessage.style.display = "block";
+  stateMessage.className = "message";
+  stateMessage.textContent = "Loading...";
+  table.style.display = "none";
+
+  let url = `${API_BASE}?page=${currentPage}&size=${pageSize}&sortBy=id&dir=asc`;
+  if (currentMode === "search") {
+    const name = encodeURIComponent(document.getElementById("searchName").value.trim());
+    url = `${API_BASE}/search?name=${name}&page=${currentPage}&size=${pageSize}&sortBy=id&dir=asc`;
+  } else if (currentMode === "status") {
+    const status = encodeURIComponent(document.getElementById("statusFilter").value);
+    url = `${API_BASE}/status?name=${status}&page=${currentPage}&size=${pageSize}&sortBy=id&dir=asc`;
+  }
+
+  try {
+    const res = await fetch(url);
+    if (!res.ok) {
+      throw new Error("Failed");
+    }
+    const data = await res.json();
+    const items = data.content || [];
+    totalPages = data.totalPages || 1;
+
+    document.getElementById("pageInfo").textContent = `Page ${currentPage + 1} of ${totalPages}`;
+    document.getElementById("prevBtn").disabled = currentPage === 0;
+    document.getElementById("nextBtn").disabled = currentPage + 1 >= totalPages;
+
+    // Empty state
+    if (items.length === 0) {
+      stateMessage.textContent = "Nothing here yet";
+      return;
+    }
+
+    loaded = {};
+    tbody.innerHTML = "";
+    items.forEach(item => {
+      loaded[item.id] = item;
+      const statusClass = item.verificationStatus === "VERIFIED" ? "green"
+                        : item.verificationStatus === "REJECTED" ? "red" : "";
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${item.id}</td>
+        <td>${escapeHtml(item.name)}</td>
+        <td>${escapeHtml(item.city)}</td>
+        <td>${escapeHtml(item.type)}</td>
+        <td>${escapeHtml(item.contactEmail)}</td>
+        <td class="${statusClass}">${escapeHtml(item.verificationStatus)}</td>
+        <td>${buildActionButtons(item)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    stateMessage.style.display = "none";
+    table.style.display = "table";
+  } catch (err) {
+    // Error state
+    stateMessage.className = "message red";
+    stateMessage.textContent = "Could not load. Is the service running?";
+  }
+}
+
+function buildActionButtons(item) {
+  let btns = "";
+  if (item.verificationStatus === "PENDING") {
+    btns += `<button onclick="setStatus(${item.id}, 'VERIFIED')" style="width:auto;margin:2px;padding:6px 10px;">Verify</button>`;
+    btns += `<button onclick="setStatus(${item.id}, 'REJECTED')" style="width:auto;margin:2px;padding:6px 10px;background:#dc2626;">Reject</button>`;
+  }
+  btns += `<button onclick="deleteFacility(${item.id})" style="width:auto;margin:2px;padding:6px 10px;background:#4b5563;">Delete</button>`;
+  return btns;
+}
+
+async function createFacility() {
+  const name = document.getElementById("name").value.trim();
+  const city = document.getElementById("city").value.trim();
+  const type = document.getElementById("type").value;
+  const contactEmail = document.getElementById("contactEmail").value.trim();
+  const msg = document.getElementById("formMessage");
+
+  if (!name || !city || !contactEmail) {
+    msg.className = "message red";
+    msg.textContent = "Please fill in Name, City and Contact Email.";
+    return;
+  }
+
+  try {
+    const res = await fetch(API_BASE, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: name, city: city, type: type, contactEmail: contactEmail })
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      msg.className = "message red";
+      msg.textContent = errText || "Could not add facility.";
+      return;
+    }
+
+    msg.className = "message green";
+    msg.textContent = "Facility added. It is PENDING until it is verified.";
+    document.getElementById("name").value = "";
+    document.getElementById("city").value = "";
+    document.getElementById("contactEmail").value = "";
+    currentMode = "all";
+    currentPage = 0;
+    loadFacilities();
+  } catch (err) {
+    msg.className = "message red";
+    msg.textContent = "Could not connect to facility service.";
+  }
+}
+
+async function setStatus(id, newStatus) {
+  const item = loaded[id];
+  if (!item) return;
+  try {
+    const res = await fetch(`${API_BASE}/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: item.name,
+        city: item.city,
+        type: item.type,
+        contactEmail: item.contactEmail,
+        verificationStatus: newStatus
+      })
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      alert(errText || "Action failed");
+      return;
+    }
+    loadFacilities();
+  } catch (err) {
+    alert("Could not connect to facility service.");
+  }
+}
+
+async function deleteFacility(id) {
+  if (!confirm("Delete facility #" + id + "?")) return;
+  try {
+    const res = await fetch(`${API_BASE}/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      const errText = await res.text();
+      alert(errText || "Delete failed");
+      return;
+    }
+    loadFacilities();
+  } catch (err) {
+    alert("Could not connect to facility service.");
+  }
+}
+
+function searchFacilities() {
+  currentMode = "search";
+  currentPage = 0;
+  loadFacilities();
+}
+
+function filterByStatus() {
+  const val = document.getElementById("statusFilter").value;
+  currentMode = val ? "status" : "all";
+  currentPage = 0;
+  loadFacilities();
+}
+
+function resetFilters() {
+  document.getElementById("searchName").value = "";
+  document.getElementById("statusFilter").value = "";
+  currentMode = "all";
+  currentPage = 0;
+  loadFacilities();
+}
+
+function changePage(delta) {
+  currentPage += delta;
+  if (currentPage < 0) currentPage = 0;
+  loadFacilities();
+}
+
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text == null ? "" : text;
+  return div.innerHTML;
+}
+
+loadFacilities();
+</script>
+</body>
+</html>

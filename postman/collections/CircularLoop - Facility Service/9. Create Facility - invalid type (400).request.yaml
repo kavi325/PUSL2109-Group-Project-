@@ -1,0 +1,15 @@
+$kind: http-request
+url: http://localhost:8087/api/v1/facilities
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "Bad Type Shop",
+      "city": "Colombo",
+      "type": "SHOP",
+      "contactEmail": "bad@example.com"
+    }
+order: 9000

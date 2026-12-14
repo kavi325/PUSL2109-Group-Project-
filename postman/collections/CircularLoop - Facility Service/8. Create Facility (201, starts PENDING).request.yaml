@@ -1,0 +1,15 @@
+$kind: http-request
+url: http://localhost:8087/api/v1/facilities
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "Colombo Phone Fix",
+      "city": "Colombo",
+      "type": "REPAIR_SHOP",
+      "contactEmail": "phonefix@example.com"
+    }
+order: 8000

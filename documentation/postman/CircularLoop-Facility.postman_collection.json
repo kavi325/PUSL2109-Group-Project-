@@ -1,0 +1,149 @@
+{
+  "info": {
+    "name": "CircularLoop - Facility Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. List Facilities (Page 0)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8087/api/v1/facilities?page=0&size=5&sortBy=id&dir=asc"
+      }
+    },
+    {
+      "name": "2. List Facilities (Page 1)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8087/api/v1/facilities?page=1&size=5&sortBy=id&dir=asc"
+      }
+    },
+    {
+      "name": "3. Get Facility By ID",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8087/api/v1/facilities/1"
+      }
+    },
+    {
+      "name": "4. Get Facility By ID - missing (404)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8087/api/v1/facilities/9999"
+      }
+    },
+    {
+      "name": "5. Search Facilities By Name",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8087/api/v1/facilities/search?name=repair&page=0&size=5&sortBy=id&dir=asc"
+      }
+    },
+    {
+      "name": "6. Filter Facilities By Status",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8087/api/v1/facilities/status?name=PENDING&page=0&size=5&sortBy=id&dir=asc"
+      }
+    },
+    {
+      "name": "7. Filter By Status - invalid (400)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8087/api/v1/facilities/status?name=APPROVED&page=0&size=5&sortBy=id&dir=asc"
+      }
+    },
+    {
+      "name": "8. Create Facility (201, starts PENDING)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Colombo Phone Fix\",\n  \"city\": \"Colombo\",\n  \"type\": \"REPAIR_SHOP\",\n  \"contactEmail\": \"phonefix@example.com\"\n}"
+        },
+        "url": "http://localhost:8087/api/v1/facilities"
+      }
+    },
+    {
+      "name": "9. Create Facility - invalid type (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Bad Type Shop\",\n  \"city\": \"Colombo\",\n  \"type\": \"SHOP\",\n  \"contactEmail\": \"bad@example.com\"\n}"
+        },
+        "url": "http://localhost:8087/api/v1/facilities"
+      }
+    },
+    {
+      "name": "10. Verify Facility (200 OK) - id 5 is PENDING",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Kandy Quick Repair\",\n  \"city\": \"Kandy\",\n  \"type\": \"REPAIR_SHOP\",\n  \"contactEmail\": \"kandy.repair@circularloop.lk\",\n  \"verificationStatus\": \"VERIFIED\"\n}"
+        },
+        "url": "http://localhost:8087/api/v1/facilities/5"
+      }
+    },
+    {
+      "name": "11. Verify a REJECTED facility (400) - id 6 is REJECTED",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Galle Scrap Traders\",\n  \"city\": \"Galle\",\n  \"type\": \"RECYCLING_FACILITY\",\n  \"contactEmail\": \"galle.scrap@circularloop.lk\",\n  \"verificationStatus\": \"VERIFIED\"\n}"
+        },
+        "url": "http://localhost:8087/api/v1/facilities/6"
+      }
+    },
+    {
+      "name": "12. Update missing facility (404)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Ghost\",\n  \"city\": \"Nowhere\",\n  \"type\": \"REPAIR_SHOP\",\n  \"contactEmail\": \"ghost@example.com\",\n  \"verificationStatus\": \"PENDING\"\n}"
+        },
+        "url": "http://localhost:8087/api/v1/facilities/9999"
+      }
+    },
+    {
+      "name": "13. Delete Facility (204 No Content)",
+      "request": {
+        "method": "DELETE",
+        "url": "http://localhost:8087/api/v1/facilities/7"
+      }
+    }
+  ]
+}
