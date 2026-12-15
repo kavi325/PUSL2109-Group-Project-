@@ -29,6 +29,17 @@ public class Donation {
 
     private String requestedByUsername;
 
+    private String posterUsername;
+
+    private String contactEmail;
+
+    private String city;
+
+    private String area;
+
+    @Column(length = 500)
+    private String imageUrl;
+
     public Donation() {
     }
 
@@ -78,5 +89,45 @@ public class Donation {
 
     public void setRequestedByUsername(String requestedByUsername) {
         this.requestedByUsername = requestedByUsername;
+    }
+
+    public String getPosterUsername() {
+        return posterUsername;
+    }
+
+    public void setPosterUsername(String posterUsername) {
+        this.posterUsername = posterUsername;
+    }
+
+    public String getContactEmail() {
+        return contactEmail;
+    }
+
+    public void setContactEmail(String contactEmail) {
+        this.contactEmail = contactEmail;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
+    public String getArea() {
+        return area;
+    }
+
+    public void setArea(String area) {
+        this.area = area;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 }
