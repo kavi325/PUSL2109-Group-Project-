@@ -21,7 +21,7 @@ public class CollectionService {
             "REQUESTED", "ASSIGNED", "PICKED_UP", "DELIVERED", "CANCELLED"
     );
 
-    // Statuses where a collector must already be named
+    // These statuses require a collector username.
     private static final List<String> NEEDS_COLLECTOR = List.of(
             "ASSIGNED", "PICKED_UP", "DELIVERED"
     );
@@ -57,8 +57,7 @@ public class CollectionService {
     public Collection createCollection(Collection collection) {
         validateFields(collection);
 
-        // A new pickup job always starts as REQUESTED, whatever the request says,
-        // so nobody can skip the assign rule by creating a job that is already ASSIGNED.
+        // New jobs always start as REQUESTED.
         collection.setStatus("REQUESTED");
         collection.setCollectorUsername(null);
 
@@ -94,7 +93,7 @@ public class CollectionService {
 
         Collection saved = collectionRepo.save(existing);
 
-        // Delivered for checking: write the diary and move the device on to assessment
+        // Record completion and move the device to assessment.
         if ("DELIVERED".equals(newStatus) && !"DELIVERED".equals(oldStatus)) {
             tellPassport(saved.getDeviceId(), "COLLECTION_COMPLETED",
                     "Collected from " + saved.getAddress() + " by " + saved.getCollectorUsername()
@@ -111,8 +110,7 @@ public class CollectionService {
         collectionRepo.delete(existing);
     }
 
-    // Business rule: only a REQUESTED job can be assigned to a collector.
-    // (ASSIGNED -> ASSIGNED is allowed so a job can be edited without changing its status.)
+    // Only REQUESTED jobs can be assigned. An already assigned job can still be edited.
     private void checkCanAssign(String oldStatus, String newStatus) {
         if ("ASSIGNED".equals(newStatus)
                 && !"REQUESTED".equals(oldStatus)

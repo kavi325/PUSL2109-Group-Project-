@@ -82,7 +82,6 @@
   </div>
 
 <script>
-// Change this one line to use the gateway instead: "http://localhost:8080/api/v1/collections"
 const API_BASE = "http://localhost:8084/api/v1/collections";
 let currentPage = 0;
 const pageSize = 5;
@@ -135,7 +134,7 @@ async function loadCollections() {
     }
     const data = await res.json();
     const items = data.content || [];
-    // Works with both page JSON shapes Spring can send back
+    // Read the total page count from the response.
     totalPages = data.totalPages || (data.page && data.page.totalPages) || 1;
 
     document.getElementById("pageInfo").textContent = `Page ${currentPage + 1} of ${totalPages}`;

@@ -7,8 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-// One pickup job: "please collect device X from this address".
-// deviceId is a plain Integer that points at Person 1's device. No JPA relationships.
+// Stores one device pickup request. deviceId refers to the Device service record.
 @Entity
 @Table(name = "collections")
 public class Collection {
@@ -23,13 +22,13 @@ public class Collection {
     @Column(nullable = false)
     private String address;
 
-    // Empty until a collector is assigned
+    // Set when a collector takes the job.
     private String collectorUsername;
 
-    // Who asked for the pickup (used as the actor in the Passport diary)
+    // Username of the person who requested the pickup.
     private String requestedByUsername;
 
-    // REQUESTED, ASSIGNED, PICKED_UP, DELIVERED or CANCELLED
+    // Current pickup job status.
     @Column(nullable = false)
     private String status;
 
