@@ -48,12 +48,15 @@ public class Component {
     @Column(name = "description", nullable = false, length = 500)
     private String description;
 
+    @Column(name = "price", nullable = false)
+    private Double price;
+
     public Component() {
     }
 
     public Component(Integer deviceId, String partName, String partType, String testStatus, String availability,
                      String posterUsername, String contactEmail, String city, String area,
-                     String imageUrl, String description) {
+                     String imageUrl, String description, Double price) {
         this.deviceId = deviceId;
         this.partName = partName;
         this.partType = partType;
@@ -65,6 +68,7 @@ public class Component {
         this.area = area;
         this.imageUrl = imageUrl;
         this.description = description;
+        this.price = price;
     }
 
     public Integer getId() {
@@ -161,5 +165,13 @@ public class Component {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public Double getPrice() {
+        return price;
+    }
+
+    public void setPrice(Double price) {
+        this.price = price;
     }
 }
