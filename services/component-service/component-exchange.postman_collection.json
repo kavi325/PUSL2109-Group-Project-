@@ -29,7 +29,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"deviceId\": 1,\n  \"partName\": \"8GB DDR5 RAM\",\n  \"partType\": \"RAM\",\n  \"testStatus\": \"TESTED_WORKING\",\n  \"availability\": \"AVAILABLE\"\n}"
+          "raw": "{\n  \"deviceId\": 1,\n  \"partName\": \"8GB DDR5 RAM\",\n  \"partType\": \"RAM\",\n  \"testStatus\": \"TESTED_WORKING\",\n  \"availability\": \"AVAILABLE\",\n  \"posterUsername\": \"amara_tech\",\n  \"contactEmail\": \"amara@circularloop.lk\",\n  \"city\": \"Colombo\",\n  \"area\": \"Nugegoda\",\n  \"imageUrl\": \"https://images.unsplash.com/photo-1562976540-1502c2145186?auto=format&fit=crop&w=600&q=80\",\n  \"description\": \"Pulled 8GB DDR5 laptop RAM module, tested and working.\"\n}"
         },
         "url": {
           "raw": "{{baseUrl}}",
@@ -71,15 +71,17 @@
       }
     },
     {
-      "name": "4. Filter by Availability",
+      "name": "4. Filter by Availability, City, and Area",
       "request": {
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{baseUrl}}?availability=AVAILABLE&page=0&size=5",
+          "raw": "{{baseUrl}}?availability=AVAILABLE&city=Colombo&area=Nugegoda&page=0&size=5",
           "host": ["{{baseUrl}}"],
           "query": [
             { "key": "availability", "value": "AVAILABLE" },
+            { "key": "city", "value": "Colombo" },
+            { "key": "area", "value": "Nugegoda" },
             { "key": "page", "value": "0" },
             { "key": "size", "value": "5" }
           ]
@@ -122,7 +124,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"deviceId\": 1,\n  \"partName\": \"16GB DDR5 RAM\",\n  \"partType\": \"RAM\",\n  \"testStatus\": \"TESTED_WORKING\",\n  \"availability\": \"AVAILABLE\"\n}"
+          "raw": "{\n  \"deviceId\": 1,\n  \"partName\": \"16GB DDR5 RAM\",\n  \"partType\": \"RAM\",\n  \"testStatus\": \"TESTED_WORKING\",\n  \"availability\": \"AVAILABLE\",\n  \"posterUsername\": \"amara_tech\",\n  \"contactEmail\": \"amara@circularloop.lk\",\n  \"city\": \"Colombo\",\n  \"area\": \"Dehiwala\",\n  \"imageUrl\": \"https://images.unsplash.com/photo-1562976540-1502c2145186?auto=format&fit=crop&w=600&q=80\",\n  \"description\": \"Updated 16GB DDR5 laptop RAM module, tested and ready.\"\n}"
         },
         "url": {
           "raw": "{{baseUrl}}/{{componentId}}",

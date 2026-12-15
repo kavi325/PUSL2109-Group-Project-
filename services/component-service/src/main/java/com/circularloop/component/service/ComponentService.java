@@ -18,7 +18,8 @@ import java.util.Set;
 public class ComponentService {
 
     private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
-            "id", "deviceId", "partName", "partType", "testStatus", "availability"
+            "id", "deviceId", "partName", "partType", "testStatus", "availability",
+            "posterUsername", "city", "area"
     );
 
     private final ComponentRepo componentRepo;
@@ -51,6 +52,13 @@ public class ComponentService {
         component.setId(null);
         component.setPartName(component.getPartName().trim());
         component.setPartType(component.getPartType().trim());
+        component.setPosterUsername(component.getPosterUsername().trim());
+        component.setContactEmail(component.getContactEmail().trim());
+        component.setCity(component.getCity().trim());
+        component.setArea(component.getArea().trim());
+        component.setImageUrl(isBlank(component.getImageUrl()) ? "" : component.getImageUrl().trim());
+        component.setDescription(component.getDescription().trim());
+
         Component saved = componentRepo.save(component);
         passportClient.sendPassportEvent(
                 saved.getDeviceId(),
@@ -71,6 +79,8 @@ public class ComponentService {
     public Page<Component> getComponents(
             String partName,
             String availability,
+            String city,
+            String area,
             int page,
             int size,
             String sortBy,
@@ -97,20 +107,12 @@ public class ComponentService {
         }
 
         Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sortBy));
-        boolean hasPartName = !isBlank(partName);
-        boolean hasAvailability = !isBlank(availability);
+        String partNameParam = isBlank(partName) ? null : partName.trim();
+        String availabilityParam = isBlank(availability) ? null : availability.trim();
+        String cityParam = isBlank(city) ? null : city.trim();
+        String areaParam = isBlank(area) ? null : area.trim();
 
-        if (hasPartName && hasAvailability) {
-            return componentRepo.findByPartNameContainingIgnoreCaseAndAvailabilityIgnoreCase(
-                    partName.trim(), availability.trim(), pageable);
-        }
-        if (hasPartName) {
-            return componentRepo.findByPartNameContainingIgnoreCase(partName.trim(), pageable);
-        }
-        if (hasAvailability) {
-            return componentRepo.findByAvailabilityIgnoreCase(availability.trim(), pageable);
-        }
-        return componentRepo.findAll(pageable);
+        return componentRepo.searchComponents(partNameParam, availabilityParam, cityParam, areaParam, pageable);
     }
 
     @Transactional
@@ -133,6 +135,12 @@ public class ComponentService {
         existing.setPartType(updated.getPartType().trim());
         existing.setTestStatus(updated.getTestStatus().trim());
         existing.setAvailability(updated.getAvailability().trim());
+        existing.setPosterUsername(updated.getPosterUsername().trim());
+        existing.setContactEmail(updated.getContactEmail().trim());
+        existing.setCity(updated.getCity().trim());
+        existing.setArea(updated.getArea().trim());
+        existing.setImageUrl(isBlank(updated.getImageUrl()) ? "" : updated.getImageUrl().trim());
+        existing.setDescription(updated.getDescription().trim());
 
         return componentRepo.save(existing);
     }
@@ -177,6 +185,21 @@ public class ComponentService {
         }
         if (isBlank(component.getPartType())) {
             throw new InvalidOperationException("partType must not be blank");
+        }
+        if (isBlank(component.getPosterUsername())) {
+            throw new InvalidOperationException("posterUsername must not be blank");
+        }
+        if (isBlank(component.getContactEmail())) {
+            throw new InvalidOperationException("contactEmail must not be blank");
+        }
+        if (isBlank(component.getCity())) {
+            throw new InvalidOperationException("city must not be blank");
+        }
+        if (isBlank(component.getArea())) {
+            throw new InvalidOperationException("area must not be blank");
+        }
+        if (isBlank(component.getDescription())) {
+            throw new InvalidOperationException("description must not be blank");
         }
     }
 

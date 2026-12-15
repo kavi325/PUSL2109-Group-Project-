@@ -30,15 +30,41 @@ public class Component {
     @Column(name = "availability", nullable = false)
     private String availability;
 
+    @Column(name = "poster_username", nullable = false)
+    private String posterUsername;
+
+    @Column(name = "contact_email", nullable = false)
+    private String contactEmail;
+
+    @Column(name = "city", nullable = false)
+    private String city;
+
+    @Column(name = "area", nullable = false)
+    private String area;
+
+    @Column(name = "image_url")
+    private String imageUrl;
+
+    @Column(name = "description", nullable = false, length = 500)
+    private String description;
+
     public Component() {
     }
 
-    public Component(Integer deviceId, String partName, String partType, String testStatus, String availability) {
+    public Component(Integer deviceId, String partName, String partType, String testStatus, String availability,
+                     String posterUsername, String contactEmail, String city, String area,
+                     String imageUrl, String description) {
         this.deviceId = deviceId;
         this.partName = partName;
         this.partType = partType;
         this.testStatus = testStatus;
         this.availability = availability;
+        this.posterUsername = posterUsername;
+        this.contactEmail = contactEmail;
+        this.city = city;
+        this.area = area;
+        this.imageUrl = imageUrl;
+        this.description = description;
     }
 
     public Integer getId() {
@@ -87,5 +113,53 @@ public class Component {
 
     public void setAvailability(String availability) {
         this.availability = availability;
+    }
+
+    public String getPosterUsername() {
+        return posterUsername;
+    }
+
+    public void setPosterUsername(String posterUsername) {
+        this.posterUsername = posterUsername;
+    }
+
+    public String getContactEmail() {
+        return contactEmail;
+    }
+
+    public void setContactEmail(String contactEmail) {
+        this.contactEmail = contactEmail;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
+    public String getArea() {
+        return area;
+    }
+
+    public void setArea(String area) {
+        this.area = area;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 }
