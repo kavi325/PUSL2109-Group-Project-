@@ -58,7 +58,9 @@ public class DonationService {
         }
 
         Donation saved = donationRepo.save(donation);
-        String actor = (saved.getRequestedByUsername() != null && !saved.getRequestedByUsername().isBlank())
+        String actor = saved.getPosterUsername() != null && !saved.getPosterUsername().isBlank()
+                ? saved.getPosterUsername()
+                : saved.getRequestedByUsername() != null && !saved.getRequestedByUsername().isBlank()
                 ? saved.getRequestedByUsername() : "donor1";
         tellPassport(saved.getDeviceId(), "DONATION_LISTED",
                 "Donation listed: " + saved.getTitle(), actor, "USER");
@@ -87,6 +89,11 @@ public class DonationService {
         existing.setDescription(updated.getDescription());
         existing.setStatus(newStatus);
         existing.setRequestedByUsername(updated.getRequestedByUsername());
+        existing.setPosterUsername(updated.getPosterUsername());
+        existing.setContactEmail(updated.getContactEmail());
+        existing.setCity(updated.getCity());
+        existing.setArea(updated.getArea());
+        existing.setImageUrl(updated.getImageUrl());
 
         Donation saved = donationRepo.save(existing);
 

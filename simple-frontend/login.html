@@ -1,58 +1,69 @@
 <!DOCTYPE html>
-<html>
-<head>
-  <title>CircularLoop - Login</title>
-  <link rel="stylesheet" href="style.css">
-</head>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="CircularLoop — give old electronics a second life. Register, collect, repair, donate, harvest parts or recycle, with a Digital Product Passport tracking the whole journey."><meta property="og:title" content="CircularLoop"><meta property="og:description" content="Give old electronics a second life."><meta property="og:type" content="website">
+<title>CircularLoop — Login</title><script>try{var d=document.documentElement,c=navigator.connection||{};d.dataset.theme=localStorage.getItem("circularloopTheme")==="light"?"light":"dark";var lite=localStorage.getItem("circularloopPerformance")==="lite"||c.saveData||/^(slow-)?2g$/.test(c.effectiveType||"")||(navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2);d.dataset.perf=lite?"lite":((navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)||c.effectiveType==="3g"?"balanced":"high");if(c.saveData)d.dataset.savedata="1"}catch(e){document.documentElement.dataset.theme="dark";document.documentElement.dataset.perf="balanced"}</script><link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%270%200%201024%201024%27%20aria-hidden%3D%27true%27%20focusable%3D%27false%27%3E%3Cpath%20d%3D%27M%20811.4%20746.0%20A%20380.0%20380.0%200%201%201%20811.4%20278.0%27%20fill%3D%27none%27%20stroke%3D%27%232E7D64%27%20stroke-width%3D%2788%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpolygon%20points%3D%27916.1%2C411.9%20894.2%2C213.3%20728.6%2C342.7%27%20fill%3D%27%232E7D64%27%2F%3E%3Crect%20x%3D%27362%27%20y%3D%27262%27%20width%3D%27300%27%20height%3D%27500%27%20rx%3D%2764%27%20fill%3D%27none%27%20stroke%3D%27%234CAF82%27%20stroke-width%3D%2762%27%2F%3E%3Cline%20x1%3D%27472%27%20y1%3D%27338%27%20x2%3D%27552%27%20y2%3D%27338%27%20stroke%3D%27%23C6A15B%27%20stroke-width%3D%2726%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%27512%27%20cy%3D%27672%27%20r%3D%2742%27%20fill%3D%27%23FF7A1A%27%2F%3E%3C%2Fsvg%3E"><link rel="stylesheet" href="style.css"></head>
 <body>
-  <div class="topbar">
-    <div><a href="index.html"><b>CircularLoop</b></a></div>
-    <div><a href="login.html">Login</a><a href="register.html">Register</a></div>
-  </div>
-
-  <div class="card">
-    <h2>Login</h2>
-    <label>Username</label>
-    <input id="username" type="text">
-    <label>Password</label>
-    <input id="password" type="password">
-    <button onclick="login()">Login</button>
-    <p class="message" id="message"></p>
-    <p>No account? <a href="register.html">Register</a></p>
-  </div>
-
+<header class="topbar"><a class="brand" href="index.html"><span class="mark" aria-hidden="true"><svg viewBox="0 0 1024 1024" aria-hidden="true" focusable="false"><path d="M 811.4 746.0 A 380.0 380.0 0 1 1 811.4 278.0" fill="none" stroke="#2E7D64" stroke-width="88" stroke-linecap="round"/><polygon points="916.1,411.9 894.2,213.3 728.6,342.7" fill="#2E7D64"/><rect x="362" y="262" width="300" height="500" rx="64" fill="none" stroke="#4CAF82" stroke-width="62"/><line x1="472" y1="338" x2="552" y2="338" stroke="#C6A15B" stroke-width="26" stroke-linecap="round"/><circle cx="512" cy="672" r="42" fill="#FF7A1A"/></svg></span>CircularLoop</a>
+<nav><a href="index.html">Home</a><a href="browse.html">Browse</a><a href="login.html">Login</a><a href="register.html">Register</a><a class="settings-icon-link" href="settings.html" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></a></nav></header>
+<main class="container rings-wrap"><div class="rings"></div><div class="centre-dot"></div>
+<section class="card auth-card"><p class="label">Welcome back</p><h1>Login</h1>
+<p class="muted">Your devices, looping on.</p>
+<label for="username">Username</label><input id="username" autocomplete="username">
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password">
+<button class="primary" id="loginButton" onclick="login()">Login</button>
+<p class="message" id="message"></p>
+<p class="muted">New here? <a href="register.html">Create an account</a></p></section></main>
+<script src="auth-animation.js"></script>
 <script>
-async function login() {
-  const username = document.getElementById("username").value.trim();
-  const password = document.getElementById("password").value;
-  const message = document.getElementById("message");
-
-  if (!username || !password) {
-    message.textContent = "Enter username and password.";
-    return;
-  }
-
-  message.textContent = "Logging in...";
-
-  try {
-    const response = await fetch("http://localhost:8090/auth/me", {
-      headers: { "Authorization": "Basic " + btoa(username + ":" + password) }
-    });
-
-    if (response.status === 401) {
-      message.textContent = "Wrong username or password.";
-      return;
+const anim = window.CircularLoopAuthAnimation;
+function updatePressure(){
+  const u = document.getElementById("username").value.trim().length;
+  const p = document.getElementById("password").value.length;
+  // Update the background animation while typing.
+  anim.setPressure(Math.min(0.45, u * 0.09) + Math.min(0.55, p * 0.11));
+}
+["username","password"].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener("input", updatePressure);
+  el.addEventListener("keydown", e => { if (e.key === "Enter") login(); });
+});
+let busy = false;
+async function login(){
+  if (busy) return;
+  const username=document.getElementById("username").value.trim();
+  const password=document.getElementById("password").value;
+  const message=document.getElementById("message");
+  if(!username||!password){message.textContent="Enter username and password.";anim.fail();return;}
+  busy = true;
+  document.getElementById("loginButton").disabled = true;
+  anim.submitStart();
+  message.textContent="Logging in...";
+  try{
+    const response=await fetch("http://localhost:8090/auth/me",{
+      headers:{"Authorization":"Basic "+btoa(username+":"+password)}});
+    if(response.status===401){
+      message.textContent="Wrong username or password.";
+      anim.fail(); busy=false;
+      document.getElementById("loginButton").disabled=false;
+      updatePressure(); return;
     }
-
-    const data = await response.json();
-    localStorage.setItem("username", data.username);
-    localStorage.setItem("authorities", data.authorities);
-    sessionStorage.setItem("password", password);
-    window.location.href = "index.html";
-  } catch (error) {
-    message.textContent = "Cannot reach the auth service. Is it running on port 8090?";
+    if(!response.ok){
+      message.textContent="Login failed. Status: "+response.status;
+      anim.fail(); busy=false;
+      document.getElementById("loginButton").disabled=false;
+      updatePressure(); return;
+    }
+    const data=await response.json();
+    localStorage.setItem("username",data.username);
+    localStorage.setItem("authorities",data.authorities);
+    sessionStorage.setItem("password",password); // tab only, never localStorage
+    message.textContent="Welcome back.";
+    anim.success(() => { window.location.href="index.html"; }); // same tab, sessionStorage survives
+  }catch(e){
+    message.textContent="Cannot reach the auth service. Is it running on port 8090?";
+    anim.fail(); busy=false;
+    document.getElementById("loginButton").disabled=false;
+    updatePressure();
   }
 }
-</script>
-</body>
-</html>
+</script><script src="theme.js" defer></script></body></html>
