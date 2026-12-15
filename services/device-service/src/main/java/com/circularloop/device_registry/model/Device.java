@@ -24,6 +24,7 @@ public class Device {
     private String ownerName;
 
     // Condition: Working, Minor Fault, Damaged, Dead
+    @Column(name = "device_condition")
     private String condition = "Working";
 
     // Status: REGISTERED, AWAITING_COLLECTION, IN_ASSESSMENT, IN_REPAIR, DONATED, HARVESTED, SENT_TO_RECYCLING, RECYCLED, CLOSED
