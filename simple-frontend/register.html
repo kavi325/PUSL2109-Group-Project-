@@ -1,65 +1,66 @@
 <!DOCTYPE html>
-<html>
-<head>
-  <title>CircularLoop - Register</title>
-  <link rel="stylesheet" href="style.css">
-</head>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="CircularLoop — give old electronics a second life. Register, collect, repair, donate, harvest parts or recycle, with a Digital Product Passport tracking the whole journey."><meta property="og:title" content="CircularLoop"><meta property="og:description" content="Give old electronics a second life."><meta property="og:type" content="website">
+<title>CircularLoop — Register</title><script>try{var d=document.documentElement,c=navigator.connection||{};d.dataset.theme=localStorage.getItem("circularloopTheme")==="light"?"light":"dark";var lite=localStorage.getItem("circularloopPerformance")==="lite"||c.saveData||/^(slow-)?2g$/.test(c.effectiveType||"")||(navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2);d.dataset.perf=lite?"lite":((navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)||c.effectiveType==="3g"?"balanced":"high");if(c.saveData)d.dataset.savedata="1"}catch(e){document.documentElement.dataset.theme="dark";document.documentElement.dataset.perf="balanced"}</script><link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%270%200%201024%201024%27%20aria-hidden%3D%27true%27%20focusable%3D%27false%27%3E%3Cpath%20d%3D%27M%20811.4%20746.0%20A%20380.0%20380.0%200%201%201%20811.4%20278.0%27%20fill%3D%27none%27%20stroke%3D%27%232E7D64%27%20stroke-width%3D%2788%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpolygon%20points%3D%27916.1%2C411.9%20894.2%2C213.3%20728.6%2C342.7%27%20fill%3D%27%232E7D64%27%2F%3E%3Crect%20x%3D%27362%27%20y%3D%27262%27%20width%3D%27300%27%20height%3D%27500%27%20rx%3D%2764%27%20fill%3D%27none%27%20stroke%3D%27%234CAF82%27%20stroke-width%3D%2762%27%2F%3E%3Cline%20x1%3D%27472%27%20y1%3D%27338%27%20x2%3D%27552%27%20y2%3D%27338%27%20stroke%3D%27%23C6A15B%27%20stroke-width%3D%2726%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%27512%27%20cy%3D%27672%27%20r%3D%2742%27%20fill%3D%27%23FF7A1A%27%2F%3E%3C%2Fsvg%3E"><link rel="stylesheet" href="style.css"></head>
 <body>
-  <div class="topbar">
-    <div><a href="index.html"><b>CircularLoop</b></a></div>
-    <div><a href="login.html">Login</a><a href="register.html">Register</a></div>
-  </div>
-
-  <div class="card">
-    <h2>Register</h2>
-    <label>Username</label>
-    <input id="username" type="text">
-    <label>Full name</label>
-    <input id="fullName" type="text">
-    <label>Email</label>
-    <input id="email" type="email">
-    <label>Password</label>
-    <input id="password" type="password">
-    <button onclick="register()">Register</button>
-    <p class="message" id="message"></p>
-    <p>Already have an account? <a href="login.html">Login</a></p>
-  </div>
-
+<header class="topbar"><a class="brand" href="index.html"><span class="mark" aria-hidden="true"><svg viewBox="0 0 1024 1024" aria-hidden="true" focusable="false"><path d="M 811.4 746.0 A 380.0 380.0 0 1 1 811.4 278.0" fill="none" stroke="#2E7D64" stroke-width="88" stroke-linecap="round"/><polygon points="916.1,411.9 894.2,213.3 728.6,342.7" fill="#2E7D64"/><rect x="362" y="262" width="300" height="500" rx="64" fill="none" stroke="#4CAF82" stroke-width="62"/><line x1="472" y1="338" x2="552" y2="338" stroke="#C6A15B" stroke-width="26" stroke-linecap="round"/><circle cx="512" cy="672" r="42" fill="#FF7A1A"/></svg></span>CircularLoop</a>
+<nav><a href="index.html">Home</a><a href="browse.html">Browse</a><a href="login.html">Login</a><a href="register.html">Register</a><a class="settings-icon-link" href="settings.html" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></a></nav></header>
+<main class="container rings-wrap"><div class="rings"></div><div class="centre-dot"></div>
+<section class="card auth-card">
+<p class="label">Join the loop</p><h1>Register</h1>
+<label for="username">Username</label><input id="username" autocomplete="username">
+<label for="fullName">Full name</label><input id="fullName" autocomplete="name">
+<label for="email">Email</label><input id="email" type="email" autocomplete="email">
+<label for="password">Password</label><input id="password" type="password" autocomplete="new-password">
+<button class="primary" id="registerButton" onclick="register()">Register</button>
+<p class="message" id="message"></p>
+<p class="muted">Already registered? <a href="login.html">Login</a></p></section></main>
+<script src="auth-animation.js"></script>
 <script>
-async function register() {
-  const message = document.getElementById("message");
-  const user = {
-    username: document.getElementById("username").value.trim(),
-    fullName: document.getElementById("fullName").value.trim(),
-    email: document.getElementById("email").value.trim(),
-    password: document.getElementById("password").value
-  };
-
-  if (!user.username || !user.password) {
-    message.textContent = "Username and password are required.";
-    return;
-  }
-
-  message.textContent = "Registering...";
-
-  try {
-    const response = await fetch("http://localhost:8090/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(user)
-    });
-
-    const text = await response.text();
-
-    if (response.status === 201) {
-      message.innerHTML = text + '. Now <a href="login.html">login</a>.';
+const anim = window.CircularLoopAuthAnimation;
+function updatePressure(){
+  const filled = ["username","fullName","email","password"]
+    .filter(id => document.getElementById(id).value.trim().length > 0).length;
+  const p = document.getElementById("password").value.length;
+  anim.setPressure(Math.min(0.6, filled * 0.15) + Math.min(0.4, p * 0.08));
+}
+["username","fullName","email","password"].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener("input", updatePressure);
+  el.addEventListener("keydown", e => { if (e.key === "Enter") register(); });
+});
+let busy = false;
+async function register(){
+  if (busy) return;
+  const username=document.getElementById("username").value.trim();
+  const fullName=document.getElementById("fullName").value.trim();
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  const message=document.getElementById("message");
+  if(!username||!password){message.textContent="Username and password are required.";anim.fail();return;}
+  busy = true;
+  document.getElementById("registerButton").disabled = true;
+  anim.submitStart();
+  message.textContent="Registering...";
+  try{
+    const response=await fetch("http://localhost:8090/auth/register",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({username,fullName,email,password})});
+    const text=await response.text();
+    if(response.status===201){
+      message.textContent=text+" — taking you to login...";
+      anim.success(() => { window.location.href="login.html"; });
     } else {
-      message.textContent = text;
+      message.textContent=text;
+      anim.fail(); busy=false;
+      document.getElementById("registerButton").disabled=false;
+      updatePressure();
     }
-  } catch (error) {
-    message.textContent = "Cannot reach the auth service. Is it running on port 8090?";
+  }catch(e){
+    message.textContent="Cannot reach the auth service. Is it running on port 8090?";
+    anim.fail(); busy=false;
+    document.getElementById("registerButton").disabled=false;
+    updatePressure();
   }
 }
-</script>
-</body>
-</html>
+</script><script src="theme.js" defer></script></body></html>
