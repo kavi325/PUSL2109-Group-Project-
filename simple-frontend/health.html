@@ -31,8 +31,7 @@ async function checkHealth(){
   for(const service of services){
     let statusText,dotClass;
     try{
-      // no-cors: from a file:// page we only need "did anything answer?",
-      // reading the reply is CORS-blocked and would falsely report Down.
+      // A completed request means the service answered.
       await fetch(service.url,{mode:"no-cors"});
       statusText="Up";dotClass="up";upCount++;
     }catch(e){statusText="Down";dotClass="down";}

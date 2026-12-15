@@ -1,11 +1,4 @@
-/* CircularLoop redesign v2 — auth contour animation (own design).
-   Topographic contour lines drift behind login/register. Typing
-   pulls the contours tight around the centre (pressure); success
-   opens them into rising arcs with the vermilion sun; failure
-   shakes them and they settle. Same public API as before:
-   setPressure / submitStart / success(done) / fail / reset /
-   setEnabled / isEnabled. Animation Off freezes the exact frame;
-   On resumes from that point. Reduced motion = one static frame. */
+/* Login and register background animation. */
 (function () {
   "use strict";
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -40,7 +33,7 @@
   resize();
   var resizeTimer = null;
   window.addEventListener("resize", function () {
-    if (!enabled) return;               /* frozen frame stays exact */
+    if (!enabled) return;               
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () { resize(); draw(clock); }, 120);
   });
@@ -61,9 +54,9 @@
     for (var i = 0; i < lines; i++) {
       var f = i / (lines - 1);                    /* 0 top .. 1 bottom */
       var baseY = H * (0.06 + 0.88 * f);
-      /* pressure pulls every line toward the centre band */
+      
       var y = baseY + (cy - baseY) * p * 0.55;
-      /* success opens lines into arcs bowing away from centre */
+      
       var bow = ease * (f - 0.5) * H * 0.55;
       var amp = (10 + 26 * Math.sin(f * Math.PI)) * (1 - p * 0.55) + ease * 30;
       var isSun = i === Math.floor(lines / 2);
@@ -89,7 +82,7 @@
       }
       ctx.stroke();
     }
-    /* the sun: one loud dot, rises on success */
+    
     if (ease > 0.02) {
       var sunY = cy + H * 0.20 - ease * H * 0.34;
       ctx.beginPath();
@@ -120,7 +113,7 @@
   }
   function freeze() {
     if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
-    lastNow = 0;                                  /* exact frame kept */
+    lastNow = 0;                                  
   }
 
   var api = {

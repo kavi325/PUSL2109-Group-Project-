@@ -121,7 +121,7 @@ photo link.</p>
 <p>Browse freely. Log in to post, request, reserve or contact a poster.</p>
 </footer>
 <script>
-// Public browse page. Plain JavaScript only, so every line is explainable.
+// Public browse page.
 // Reading lists needs no login. Contact details are only put on the page
 // after login, so they are not shown to logged-out visitors.
 const username = localStorage.getItem("username");
@@ -156,10 +156,7 @@ function escapeHtml(value) {
 }
 
 // One config object per public list: which service and which address.
-// Marketplace behaviour: latest first by default, 9 listings per page,
-// numbered pages, and sorting. The backend's taught pagination default
-// (page=0, size=5) still exists in Postman; Browse simply asks for the
-// page and order a shopper needs.
+// Latest first by default, with nine listings per page.
 const SOURCES = {
   donations: {
     label: "Donations",
@@ -399,15 +396,12 @@ async function loadType(type, page, scrollToList) {
   const filtering = Boolean(cityFilter.value || searchText.value.trim());
   try {
     if (filtering) {
-      // Search/city are marketplace filters, so load a wider newest-first
-      // set, filter it, then paginate the matching listings locally.
+      // Load a wider set before applying search and city filters.
       const data = pageData(await fetchJson(browseUrl(type, 0, LOCAL_FETCH_SIZE, "newest")));
       rememberPlaces(data.items);
       showLocalPage(data.items, page || 0, sortName);
     } else if (sortName.indexOf("price") === 0) {
-      // Prefer true backend price sorting once Component has a price
-      // field + sort whitelist entry. Until then, fall back safely to
-      // sorting a wider set in the browser instead of breaking Browse.
+      // Use backend price sorting when available.
       let usedBackend = false;
       try {
         const data = pageData(await fetchJson(browseUrl(type, page || 0, PAGE_SIZE, sortName)));
@@ -419,7 +413,7 @@ async function loadType(type, page, scrollToList) {
           rememberPlaces(data.items);
           usedBackend = true;
         }
-      } catch (e) { /* local fallback below */ }
+      } catch (e) { }
       if (!usedBackend) {
         const data = pageData(await fetchJson(browseUrl(type, 0, LOCAL_FETCH_SIZE, "newest")));
         rememberPlaces(data.items);
@@ -445,8 +439,7 @@ async function loadType(type, page, scrollToList) {
       document.querySelector(".browse-tabs").scrollIntoView({behavior: "smooth", block: "start"});
     }
   } catch (error) {
-    // Honest empty state: never invent listings or contact details when
-    // a service is unavailable.
+    // Show an empty state when a service is unavailable.
     currentItems = [];
     currentPage = 0;
     totalPages = 1;
@@ -483,9 +476,7 @@ function detailOf(item) {
   return bits.join(" · ");
 }
 
-// Contact rule: logged out, the email is never written into the page.
-// Logged in, show a mailto button if the API gave us contactEmail;
-// if the backend has not added that field yet, say so gracefully.
+// Contact details are shown only after login.
 function contactHtml(item, includePoster) {
   const poster = includePoster !== false && item.posterUsername
     ? '<p class="card-detail">Posted by ' + escapeHtml(item.posterUsername) + "</p>" : "";
@@ -500,8 +491,7 @@ function contactHtml(item, includePoster) {
     + escapeHtml(item.contactEmail) + "?subject=" + subject + '">Contact poster</a>';
 }
 
-// Map rule: no maps library or API key. One button opens a Google Maps
-// search for the place name + area + city in a new tab.
+// Open the listing location in Google Maps.
 function mapHtml(item) {
   const place = [titleOf(item), item.area, item.city].filter(Boolean).join(" ");
   if (!item.city && !item.area) return "";
@@ -512,9 +502,7 @@ function mapHtml(item) {
 }
 
 
-// Photo rule: show imageUrl when the backend provides one. Missing or
-// broken image falls back to a placeholder, so cards never look broken.
-// Alt text uses the item title for screen readers.
+// Show the listing photo when one is available.
 const PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' "
   + "width='640' height='400'%3E%3Crect width='640' height='400' fill='%23101613'/%3E"
   + "%3Ccircle cx='320' cy='200' r='90' fill='none' stroke='%230E7A5F' "
@@ -529,7 +517,7 @@ function photoHtml(item) {
       + PLACEHOLDER + '" alt="' + alt + '">';
   }
   const src = escapeHtml(item.imageUrl);
-  /* Data Saver / Lite: do not spend data on photos until asked. */
+  /* Load photos only when requested in reduced-data mode. */
   if (document.documentElement.dataset.savedata === "1"
       || document.documentElement.dataset.perf === "lite") {
     return '<button type="button" class="quiet-button photo-load" data-photo="'
@@ -548,7 +536,7 @@ grid.addEventListener("click", function (event) {
     btn.replaceWith(img);
     return;
   }
-  // Contact/map links keep their own job and never also open details.
+  // Contact and map links do not open the detail view.
   if (event.target.closest("a, button")) return;
   const card = event.target.closest(".browse-card[data-index]");
   if (card) openListingDetail(Number(card.dataset.index), card);
@@ -556,8 +544,7 @@ grid.addEventListener("click", function (event) {
 grid.addEventListener("keydown", function (event) {
   if (event.key !== "Enter" && event.key !== " ") return;
   const card = event.target.closest(".browse-card[data-index]");
-  // Only the focused card itself opens; links/buttons inside it keep
-  // their normal keyboard behaviour.
+  // Keyboard support for opening a listing.
   if (!card || event.target !== card) return;
   event.preventDefault();
   openListingDetail(Number(card.dataset.index), card);
@@ -596,9 +583,7 @@ function renderItems() {
   }).join("");
 }
 
-// Listing detail: clicking a card opens the already-loaded listing in
-// a page-like overlay. No extra backend call is needed, so it works
-// exactly with the data Browse already proved it can load.
+// Listing detail view.
 const detailBackdrop = document.getElementById("listingDetailBackdrop");
 const detailPanel = document.getElementById("listingDetail");
 const detailContent = document.getElementById("listingDetailContent");
@@ -771,10 +756,7 @@ photoInput.addEventListener("change", function () {
   photoMessage.textContent = "Photo ready. It uploads when you press Post listing.";
 });
 
-/* Shrink big phone photos in the browser before upload: max 1600px,
-   JPEG quality 0.82. A 4 MB photo usually becomes a few hundred KB,
-   which is the single biggest win on a slow connection. Falls back
-   to the original file if anything goes wrong. */
+/* Resize large photos before upload. */
 async function shrinkPhoto(file) {
   if (!file || file.size < 350 * 1024 || !("createImageBitmap" in window)) return file;
   try {
@@ -884,9 +866,7 @@ postButton.addEventListener("click", async function () {
         priceSaved = numericPrice(saved) !== null;
       } catch (e) { priceSaved = false; }
     }
-    // Safe bridge until Bathi adds price to Component: if an older
-    // backend rejects the unknown price field, retry once without it
-    // so posting never breaks. The price then saves after his update.
+    // Retry without price if an older backend rejects that field.
     if (!result.ok && postType.value === "components"
         && /price|unknown|unrecognized/i.test(result.text)) {
       const withoutPrice = Object.assign({}, listing);

@@ -19,7 +19,7 @@ const anim = window.CircularLoopAuthAnimation;
 function updatePressure(){
   const u = document.getElementById("username").value.trim().length;
   const p = document.getElementById("password").value.length;
-  // username builds partway pressure, password takes it to full strain
+  // Update the background animation while typing.
   anim.setPressure(Math.min(0.45, u * 0.09) + Math.min(0.55, p * 0.11));
 }
 ["username","password"].forEach(id => {
