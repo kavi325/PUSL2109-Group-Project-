@@ -80,6 +80,8 @@ public class FacilityService {
         existing.setCity(updated.getCity());
         existing.setType(updated.getType());
         existing.setContactEmail(updated.getContactEmail());
+        existing.setPosterUsername(updated.getPosterUsername());
+        existing.setArea(updated.getArea());
         existing.setVerificationStatus(newStatus);
         return facilityRepo.save(existing);
     }
@@ -108,6 +110,12 @@ public class FacilityService {
         }
         if (facility.getContactEmail() == null || !facility.getContactEmail().contains("@")) {
             throw new IllegalArgumentException("a valid contactEmail is required");
+        }
+        if (facility.getPosterUsername() == null || facility.getPosterUsername().isBlank()) {
+            throw new IllegalArgumentException("posterUsername is required");
+        }
+        if (facility.getArea() == null || facility.getArea().isBlank()) {
+            throw new IllegalArgumentException("area is required");
         }
     }
 

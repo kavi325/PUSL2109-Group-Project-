@@ -27,7 +27,11 @@ public class Facility {
 
     @Column(nullable = false)
     private String contactEmail;
+    // Username of the person who added this facility
+    private String posterUsername;
 
+    // Neighbourhood or area inside the city
+    private String area;
     // PENDING, VERIFIED or REJECTED
     @Column(nullable = false)
     private String verificationStatus;
@@ -74,7 +78,21 @@ public class Facility {
     public void setContactEmail(String contactEmail) {
         this.contactEmail = contactEmail;
     }
+    public String getPosterUsername() {
+        return posterUsername;
+    }
 
+    public void setPosterUsername(String posterUsername) {
+        this.posterUsername = posterUsername;
+    }
+
+    public String getArea() {
+        return area;
+    }
+
+    public void setArea(String area) {
+        this.area = area;
+    }
     public String getVerificationStatus() {
         return verificationStatus;
     }
