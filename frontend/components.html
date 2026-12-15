@@ -30,10 +30,18 @@
     }
 
     .container {
-      max-width: 1040px;
+      max-width: 1120px;
       margin: 0 auto;
       display: grid;
       gap: 20px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
     }
 
     header h1 {
@@ -44,6 +52,17 @@
     header p {
       color: var(--muted);
       font-size: 0.95rem;
+    }
+
+    .auth-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
     }
 
     .card {
@@ -82,9 +101,13 @@
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 12px;
       align-items: end;
+    }
+
+    .form-full {
+      grid-column: 1 / -1;
     }
 
     label {
@@ -95,13 +118,19 @@
       margin-bottom: 4px;
     }
 
-    input, select {
+    input, select, textarea {
       width: 100%;
       padding: 9px 11px;
       border: 1px solid var(--border);
       border-radius: 6px;
       font-size: 0.92rem;
+      font-family: inherit;
       background: #fff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 68px;
     }
 
     button {
@@ -130,52 +159,121 @@
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       align-items: center;
     }
 
-    .toolbar input { flex: 1; min-width: 180px; }
-    .toolbar select { width: auto; min-width: 160px; }
+    .toolbar input { flex: 1; min-width: 150px; }
+    .toolbar select { width: auto; min-width: 150px; }
 
-    .table-wrap { overflow-x: auto; }
+    .parts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
 
-    table {
+    .part-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .part-img {
       width: 100%;
-      border-collapse: collapse;
-      font-size: 0.92rem;
+      height: 170px;
+      object-fit: cover;
+      background: #e2e8f0;
+      display: block;
     }
 
-    th, td {
-      text-align: left;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
+    .part-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
     }
 
-    th {
-      font-size: 0.8rem;
-      text-transform: uppercase;
+    .part-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .part-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .part-desc {
+      font-size: 0.88rem;
       color: var(--muted);
-      letter-spacing: 0.03em;
+    }
+
+    .part-meta {
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+
+    .part-meta a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .part-meta a:hover {
+      text-decoration: underline;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
     .badge {
       display: inline-block;
       padding: 3px 8px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 600;
     }
 
+    .badge-type { background: #e0f2fe; color: #0369a1; }
     .badge-available { background: #dcfce7; color: #166534; }
     .badge-reserved { background: #fef3c7; color: #92400e; }
     .badge-working { background: #dbeafe; color: #1e40af; }
     .badge-untested { background: #f1f5f9; color: #475569; }
 
+    .contact-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .part-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
     .pagination {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 14px;
+      margin-top: 16px;
       font-size: 0.9rem;
       color: var(--muted);
     }
@@ -186,8 +284,14 @@
 <body>
   <div class="container">
     <header>
-      <h1>Component Exchange</h1>
-      <p>Browse, add, and reserve tested spare parts from harvested devices.</p>
+      <div>
+        <h1>Component Exchange</h1>
+        <p>Browse, add, and reserve tested spare parts from harvested devices.</p>
+      </div>
+      <div class="auth-bar">
+        <span id="authStatus">Visitor mode (log in to view poster contact)</span>
+        <button id="authToggleBtn" type="button" class="secondary">Log In</button>
+      </div>
     </header>
 
     <div id="alertBox" class="alert" role="alert"></div>
@@ -200,7 +304,7 @@
           <input id="deviceId" type="number" min="1" required placeholder="e.g. 1" />
         </div>
         <div>
-          <label for="partName">Part Name</label>
+          <label for="partName">Part Name (Title)</label>
           <input id="partName" type="text" required placeholder="e.g. 16GB DDR4 RAM" />
         </div>
         <div>
@@ -231,6 +335,30 @@
           </select>
         </div>
         <div>
+          <label for="posterUsername">Poster Username</label>
+          <input id="posterUsername" type="text" required placeholder="e.g. amara_tech" />
+        </div>
+        <div>
+          <label for="contactEmail">Contact Email</label>
+          <input id="contactEmail" type="email" required placeholder="e.g. amara@circularloop.lk" />
+        </div>
+        <div>
+          <label for="city">City</label>
+          <input id="city" type="text" required placeholder="e.g. Colombo" />
+        </div>
+        <div>
+          <label for="area">Area</label>
+          <input id="area" type="text" required placeholder="e.g. Nugegoda" />
+        </div>
+        <div class="form-full">
+          <label for="imageUrl">Image URL (Plain Text URL, Optional)</label>
+          <input id="imageUrl" type="text" placeholder="https://example.com/part.jpg" />
+        </div>
+        <div class="form-full">
+          <label for="description">Description</label>
+          <textarea id="description" required maxlength="500" placeholder="Condition, specs, and compatibility details..."></textarea>
+        </div>
+        <div>
           <button type="submit">Add Part</button>
         </div>
       </form>
@@ -240,6 +368,8 @@
       <h2>Available Spare Parts</h2>
       <div class="toolbar">
         <input id="searchInput" type="text" placeholder="Search by part name..." />
+        <input id="cityFilter" type="text" placeholder="Filter by city..." />
+        <input id="areaFilter" type="text" placeholder="Filter by area..." />
         <select id="availabilityFilter">
           <option value="">All Availability</option>
           <option value="AVAILABLE">AVAILABLE</option>
@@ -249,23 +379,8 @@
         <button id="resetBtn" type="button" class="secondary">Reset</button>
       </div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Device ID</th>
-              <th>Part Name</th>
-              <th>Type</th>
-              <th>Test Status</th>
-              <th>Availability</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="partsBody">
-            <tr><td colspan="7">Loading components...</td></tr>
-          </tbody>
-        </table>
+      <div id="partsGrid" class="parts-grid">
+        <p>Loading components...</p>
       </div>
 
       <div class="pagination">
@@ -281,17 +396,52 @@
   <script>
     const API_BASE = "http://localhost:8083/api/v1/components";
     const PAGE_SIZE = 5;
+    const FALLBACK_IMAGE =
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="340" viewBox="0 0 600 340">' +
+        '<rect width="600" height="340" fill="#e2e8f0"/>' +
+        '<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#64748b" font-family="sans-serif" font-size="22">No Part Photo</text>' +
+        '</svg>'
+      );
 
     let currentPage = 0;
     let totalPages = 1;
+    let isLoggedIn = Boolean(localStorage.getItem("circularloop_user"));
+    let lastItems = [];
 
     const alertBox = document.getElementById("alertBox");
-    const partsBody = document.getElementById("partsBody");
+    const partsGrid = document.getElementById("partsGrid");
     const pageInfo = document.getElementById("pageInfo");
     const prevBtn = document.getElementById("prevBtn");
     const nextBtn = document.getElementById("nextBtn");
     const searchInput = document.getElementById("searchInput");
+    const cityFilter = document.getElementById("cityFilter");
+    const areaFilter = document.getElementById("areaFilter");
     const availabilityFilter = document.getElementById("availabilityFilter");
+    const authStatus = document.getElementById("authStatus");
+    const authToggleBtn = document.getElementById("authToggleBtn");
+
+    function updateAuthUI() {
+      if (isLoggedIn) {
+        authStatus.textContent = "Logged in (contact details visible)";
+        authToggleBtn.textContent = "Log Out";
+      } else {
+        authStatus.textContent = "Visitor mode (log in to view poster contact)";
+        authToggleBtn.textContent = "Log In";
+      }
+    }
+
+    authToggleBtn.addEventListener("click", () => {
+      isLoggedIn = !isLoggedIn;
+      if (isLoggedIn) {
+        localStorage.setItem("circularloop_user", "demo_user");
+      } else {
+        localStorage.removeItem("circularloop_user");
+      }
+      updateAuthUI();
+      renderCards(lastItems);
+    });
 
     function showAlert(message, type) {
       alertBox.textContent = message;
@@ -312,8 +462,13 @@
       });
 
       const partName = searchInput.value.trim();
+      const city = cityFilter.value.trim();
+      const area = areaFilter.value.trim();
       const availability = availabilityFilter.value;
+
       if (partName) params.set("partName", partName);
+      if (city) params.set("city", city);
+      if (area) params.set("area", area);
       if (availability) params.set("availability", availability);
 
       try {
@@ -325,42 +480,66 @@
         }
 
         totalPages = Math.max(data.totalPages || 1, 1);
-        renderTable(data.content || []);
+        lastItems = data.content || [];
+        renderCards(lastItems);
         pageInfo.textContent = `Page ${currentPage + 1} of ${totalPages} (${data.totalElements || 0} total)`;
         prevBtn.disabled = currentPage <= 0;
         nextBtn.disabled = currentPage + 1 >= totalPages;
       } catch (err) {
+        partsGrid.innerHTML = "<p>Unable to load components.</p>";
         showAlert("Cannot connect to Component Service at http://localhost:8083.", "error");
       }
     }
 
-    function renderTable(items) {
+    function renderCards(items) {
       if (items.length === 0) {
-        partsBody.innerHTML = '<tr><td colspan="7">No components found.</td></tr>';
+        partsGrid.innerHTML = "<p>No components found.</p>";
         return;
       }
 
-      partsBody.innerHTML = items.map(item => `
-        <tr>
-          <td>${item.id}</td>
-          <td>${item.deviceId}</td>
-          <td>${escapeHtml(item.partName)}</td>
-          <td>${escapeHtml(item.partType)}</td>
-          <td>
-            <span class="badge ${item.testStatus === "TESTED_WORKING" ? "badge-working" : "badge-untested"}">
-              ${escapeHtml(item.testStatus)}
-            </span>
-          </td>
-          <td>
-            <span class="badge ${item.availability === "AVAILABLE" ? "badge-available" : "badge-reserved"}">
-              ${escapeHtml(item.availability)}
-            </span>
-          </td>
-          <td>
-            <button type="button" onclick="reservePart(${item.id})">Reserve</button>
-          </td>
-        </tr>
-      `).join("");
+      partsGrid.innerHTML = items.map(item => {
+        const imgSrc = item.imageUrl && item.imageUrl.trim() ? item.imageUrl.trim() : FALLBACK_IMAGE;
+        const mapsQuery = encodeURIComponent(`${item.city || ""} ${item.area || ""}`.trim());
+        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
+
+        const contactHtml = isLoggedIn
+          ? `<div class="contact-box">
+               <strong>Poster:</strong> ${escapeHtml(item.posterUsername)}<br/>
+               <strong>Email:</strong> <a href="mailto:${escapeHtml(item.contactEmail)}">${escapeHtml(item.contactEmail)}</a>
+             </div>`
+          : `<div class="contact-box">Log in to view poster username &amp; email.</div>`;
+
+        return `
+          <article class="part-card">
+            <img class="part-img" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.partName)}" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';" />
+            <div class="part-body">
+              <div class="part-header">
+                <h3 class="part-title">${escapeHtml(item.partName)}</h3>
+              </div>
+              <div class="badges">
+                <span class="badge badge-type">${escapeHtml(item.partType)}</span>
+                <span class="badge ${item.testStatus === "TESTED_WORKING" ? "badge-working" : "badge-untested"}">
+                  ${escapeHtml(item.testStatus)}
+                </span>
+                <span class="badge ${item.availability === "AVAILABLE" ? "badge-available" : "badge-reserved"}">
+                  ${escapeHtml(item.availability)}
+                </span>
+              </div>
+              <p class="part-desc">${escapeHtml(item.description || "")}</p>
+              <div class="part-meta">
+                <strong>Location:</strong> ${escapeHtml(item.city)}, ${escapeHtml(item.area)}
+                &middot;
+                <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer">View on Maps</a>
+              </div>
+              ${contactHtml}
+              <div class="part-footer">
+                <span>ID #${item.id} &middot; Device #${item.deviceId}</span>
+                <button type="button" onclick="reservePart(${item.id})">Reserve</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
     }
 
     async function reservePart(id) {
@@ -388,7 +567,13 @@
         partName: document.getElementById("partName").value.trim(),
         partType: document.getElementById("partType").value,
         testStatus: document.getElementById("testStatus").value,
-        availability: document.getElementById("availability").value
+        availability: document.getElementById("availability").value,
+        posterUsername: document.getElementById("posterUsername").value.trim(),
+        contactEmail: document.getElementById("contactEmail").value.trim(),
+        city: document.getElementById("city").value.trim(),
+        area: document.getElementById("area").value.trim(),
+        imageUrl: document.getElementById("imageUrl").value.trim(),
+        description: document.getElementById("description").value.trim()
       };
 
       try {
@@ -418,6 +603,8 @@
 
     document.getElementById("resetBtn").addEventListener("click", () => {
       searchInput.value = "";
+      cityFilter.value = "";
+      areaFilter.value = "";
       availabilityFilter.value = "";
       currentPage = 0;
       clearAlert();
@@ -446,6 +633,7 @@
         .replace(/"/g, "&quot;");
     }
 
+    updateAuthUI();
     loadComponents();
   </script>
 </body>

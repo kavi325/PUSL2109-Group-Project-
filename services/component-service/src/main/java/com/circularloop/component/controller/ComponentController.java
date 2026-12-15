@@ -43,11 +43,14 @@ public class ComponentController {
     public ResponseEntity<Page<Component>> getComponents(
             @RequestParam(required = false) String partName,
             @RequestParam(required = false) String availability,
+            @RequestParam(required = false) String city,
+            @RequestParam(required = false) String area,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "5") int size,
             @RequestParam(defaultValue = "id") String sortBy,
             @RequestParam(defaultValue = "asc") String dir) {
-        Page<Component> result = componentService.getComponents(partName, availability, page, size, sortBy, dir);
+        Page<Component> result = componentService.getComponents(
+                partName, availability, city, area, page, size, sortBy, dir);
         return ResponseEntity.ok(result);
     }
 
