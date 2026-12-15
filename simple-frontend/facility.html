@@ -27,6 +27,9 @@
       <label>City</label>
       <input type="text" id="city" placeholder="e.g. Negombo">
 
+      <label>Area</label>
+      <input type="text" id="area" placeholder="e.g. Main Street">
+
       <label>Type</label>
       <select id="type" style="width: 100%; margin-top: 6px; padding: 10px;">
         <option value="COLLECTION_POINT">COLLECTION_POINT</option>
@@ -37,6 +40,9 @@
 
       <label>Contact Email</label>
       <input type="text" id="contactEmail" placeholder="e.g. shop@example.com">
+
+      <label>Posted By (username)</label>
+      <input type="text" id="posterUsername" placeholder="e.g. ramindri">
 
       <button onclick="createFacility()">Add Facility</button>
       <div id="formMessage" class="message"></div>
@@ -67,8 +73,10 @@
             <th>ID</th>
             <th>Name</th>
             <th>City</th>
+            <th>Area</th>
             <th>Type</th>
             <th>Contact Email</th>
+            <th>Posted By</th>
             <th>Status</th>
             <th>Actions</th>
           </tr>
@@ -162,8 +170,10 @@ async function loadFacilities() {
         <td>${item.id}</td>
         <td>${escapeHtml(item.name)}</td>
         <td>${escapeHtml(item.city)}</td>
+        <td>${escapeHtml(item.area)}</td>
         <td>${escapeHtml(item.type)}</td>
         <td>${escapeHtml(item.contactEmail)}</td>
+        <td>${escapeHtml(item.posterUsername)}</td>
         <td class="${statusClass}">${escapeHtml(item.verificationStatus)}</td>
         <td>${buildActionButtons(item)}</td>
       `;
@@ -194,11 +204,13 @@ async function createFacility() {
   const city = document.getElementById("city").value.trim();
   const type = document.getElementById("type").value;
   const contactEmail = document.getElementById("contactEmail").value.trim();
+  const area = document.getElementById("area").value.trim();
+  const posterUsername = document.getElementById("posterUsername").value.trim();
   const msg = document.getElementById("formMessage");
 
-  if (!name || !city || !contactEmail) {
+  if (!name || !city || !area || !contactEmail || !posterUsername) {
     msg.className = "message red";
-    msg.textContent = "Please fill in Name, City and Contact Email.";
+    msg.textContent = "Please fill in Name, City, Area, Contact Email and Posted By.";
     return;
   }
 
@@ -206,7 +218,7 @@ async function createFacility() {
     const res = await fetch(API_BASE, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: name, city: city, type: type, contactEmail: contactEmail })
+      body: JSON.stringify({ name: name, city: city, area: area, type: type, contactEmail: contactEmail, posterUsername: posterUsername })
     });
 
     if (!res.ok) {
@@ -220,7 +232,9 @@ async function createFacility() {
     msg.textContent = "Facility added. It is PENDING until it is verified.";
     document.getElementById("name").value = "";
     document.getElementById("city").value = "";
+    document.getElementById("area").value = "";
     document.getElementById("contactEmail").value = "";
+    document.getElementById("posterUsername").value = "";
     currentMode = "all";
     currentPage = 0;
     loadFacilities();
@@ -240,8 +254,10 @@ async function setStatus(id, newStatus) {
       body: JSON.stringify({
         name: item.name,
         city: item.city,
+        area: item.area,
         type: item.type,
         contactEmail: item.contactEmail,
+        posterUsername: item.posterUsername,
         verificationStatus: newStatus
       })
     });
