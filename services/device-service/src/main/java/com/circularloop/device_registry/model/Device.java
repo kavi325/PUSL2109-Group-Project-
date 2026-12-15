@@ -1,6 +1,11 @@
 package com.circularloop.device_registry.model;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 
 @Entity
@@ -9,35 +14,31 @@ public class Device {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Integer id;
 
-    @NotBlank(message = "Device Name is required.")
+    @NotBlank(message = "Device name is required")
     private String deviceName;
 
-    private String deviceType; // Laptop, Mobile, Desktop, Tablet, Printer, Other
+    private String deviceType;
 
-    @NotBlank(message = "Brand is required. A device cannot be saved without a brand.")
+    @NotBlank(message = "Brand is required")
     private String brand;
 
     private String model;
     private String serialNumber;
     private String ownerName;
 
-    // Condition: Working, Minor Fault, Damaged, Dead
     @Column(name = "device_condition")
     private String condition = "Working";
 
-    // Status: REGISTERED, AWAITING_COLLECTION, IN_ASSESSMENT, IN_REPAIR, DONATED, HARVESTED, SENT_TO_RECYCLING, RECYCLED, CLOSED
     private String status = "REGISTERED";
-
     private String photoLink;
     private String description;
     private String purchaseDate;
     private String warrantyExpiry;
 
-    // Getters and Setters
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Integer getId() { return id; }
+    public void setId(Integer id) { this.id = id; }
 
     public String getDeviceName() { return deviceName; }
     public void setDeviceName(String deviceName) { this.deviceName = deviceName; }

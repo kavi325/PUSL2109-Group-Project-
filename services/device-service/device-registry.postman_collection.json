@@ -1,0 +1,116 @@
+{
+  "info": {
+    "name": "CircularLoop - Device Registry",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get devices",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8081/api/v1/devices?page=0&size=5&sortBy=id&dir=asc"
+      }
+    },
+    {
+      "name": "Get device by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8081/api/v1/devices/1"
+      }
+    },
+    {
+      "name": "Create device",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8081/api/v1/devices",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deviceName\": \"Test Laptop\",\n  \"deviceType\": \"Laptop\",\n  \"brand\": \"Dell\",\n  \"model\": \"Latitude 5420\",\n  \"serialNumber\": \"SN2001\",\n  \"ownerName\": \"Test Owner\",\n  \"condition\": \"Minor Fault\",\n  \"status\": \"REGISTERED\",\n  \"photoLink\": \"\",\n  \"description\": \"Device used for API testing\",\n  \"purchaseDate\": \"2023-01-15\",\n  \"warrantyExpiry\": \"2026-01-15\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Update device",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8081/api/v1/devices/1",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deviceName\": \"Test Laptop\",\n  \"deviceType\": \"Laptop\",\n  \"brand\": \"Dell\",\n  \"model\": \"Latitude 5420\",\n  \"serialNumber\": \"SN2001\",\n  \"ownerName\": \"Test Owner\",\n  \"condition\": \"Minor Fault\",\n  \"status\": \"REGISTERED\",\n  \"photoLink\": \"\",\n  \"description\": \"Device used for API testing\",\n  \"purchaseDate\": \"2023-01-15\",\n  \"warrantyExpiry\": \"2026-01-15\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Change device status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8081/api/v1/devices/1/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"IN_ASSESSMENT\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Delete device",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "http://localhost:8081/api/v1/devices/6"
+      }
+    },
+    {
+      "name": "Unknown device returns 404",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8081/api/v1/devices/9999"
+      }
+    },
+    {
+      "name": "Missing brand returns 400",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8081/api/v1/devices",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deviceName\": \"No Brand Device\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Get devices through gateway",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8080/api/v1/devices?page=0&size=5&sortBy=id&dir=asc"
+      }
+    }
+  ]
+}
