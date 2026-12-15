@@ -1,58 +1,179 @@
 <!DOCTYPE html>
-<html>
-<head>
-  <title>CircularLoop - Home</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <div class="topbar">
-    <div><a href="index.html"><b>CircularLoop</b></a></div>
-    <div id="userArea"></div>
-  </div>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="CircularLoop — give old electronics a second life. Register, collect, repair, donate, harvest parts or recycle, with a Digital Product Passport tracking the whole journey."><meta property="og:title" content="CircularLoop"><meta property="og:description" content="Give old electronics a second life."><meta property="og:type" content="website">
+<title>CircularLoop — Home</title><script>try{var d=document.documentElement,c=navigator.connection||{};d.dataset.theme=localStorage.getItem("circularloopTheme")==="light"?"light":"dark";var lite=localStorage.getItem("circularloopPerformance")==="lite"||c.saveData||/^(slow-)?2g$/.test(c.effectiveType||"")||(navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2);d.dataset.perf=lite?"lite":((navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)||c.effectiveType==="3g"?"balanced":"high");if(c.saveData)d.dataset.savedata="1"}catch(e){document.documentElement.dataset.theme="dark";document.documentElement.dataset.perf="balanced"}</script><link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%270%200%201024%201024%27%20aria-hidden%3D%27true%27%20focusable%3D%27false%27%3E%3Cpath%20d%3D%27M%20811.4%20746.0%20A%20380.0%20380.0%200%201%201%20811.4%20278.0%27%20fill%3D%27none%27%20stroke%3D%27%232E7D64%27%20stroke-width%3D%2788%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpolygon%20points%3D%27916.1%2C411.9%20894.2%2C213.3%20728.6%2C342.7%27%20fill%3D%27%232E7D64%27%2F%3E%3Crect%20x%3D%27362%27%20y%3D%27262%27%20width%3D%27300%27%20height%3D%27500%27%20rx%3D%2764%27%20fill%3D%27none%27%20stroke%3D%27%234CAF82%27%20stroke-width%3D%2762%27%2F%3E%3Cline%20x1%3D%27472%27%20y1%3D%27338%27%20x2%3D%27552%27%20y2%3D%27338%27%20stroke%3D%27%23C6A15B%27%20stroke-width%3D%2726%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%27512%27%20cy%3D%27672%27%20r%3D%2742%27%20fill%3D%27%23FF7A1A%27%2F%3E%3C%2Fsvg%3E"><link rel="stylesheet" href="style.css"></head>
+<body class="home">
+<div id="scrollRingsStage" aria-hidden="true"><canvas id="scrollRingsCanvas"></canvas><svg id="scrollRingsLogo" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"><path d="M 811.4 746.0 A 380.0 380.0 0 1 1 811.4 278.0" fill="none" stroke="#2E7D64" stroke-width="88" stroke-linecap="round"/><polygon points="916.1,411.9 894.2,213.3 728.6,342.7" fill="#2E7D64"/><rect x="362" y="262" width="300" height="500" rx="64" fill="none" stroke="#4CAF82" stroke-width="62"/><line x1="472" y1="338" x2="552" y2="338" stroke="#C6A15B" stroke-width="26" stroke-linecap="round"/><circle cx="512" cy="672" r="42" fill="#FF7A1A"/></svg><div id="scrollRingsVignette"></div></div>
+<header class="topbar"><a class="brand" href="index.html"><span class="mark" aria-hidden="true"><svg viewBox="0 0 1024 1024" aria-hidden="true" focusable="false"><path d="M 811.4 746.0 A 380.0 380.0 0 1 1 811.4 278.0" fill="none" stroke="#2E7D64" stroke-width="88" stroke-linecap="round"/><polygon points="916.1,411.9 894.2,213.3 728.6,342.7" fill="#2E7D64"/><rect x="362" y="262" width="300" height="500" rx="64" fill="none" stroke="#4CAF82" stroke-width="62"/><line x1="472" y1="338" x2="552" y2="338" stroke="#C6A15B" stroke-width="26" stroke-linecap="round"/><circle cx="512" cy="672" r="42" fill="#FF7A1A"/></svg></span>CircularLoop</a>
+<nav id="userArea"></nav></header>
+<main class="container">
+<section class="hero">
+<p class="label">E-waste, looping on</p>
+<h1>Give old electronics a second life</h1>
+<p>Register a device, get it collected and assessed, then repaired, refurbished,
+donated, stripped for parts or recycled — with its Digital Product Passport
+tracking the whole journey.</p>
+<div class="steps"><span class="step">Register</span><span class="step">Collect</span>
+<span class="step">Assess</span><span class="step">Repair or reuse</span>
+<span class="step">Passport updated</span></div>
+<nav class="page-nav" aria-label="On this page">
+<a href="#how">How the loop works</a><a href="#services">Services</a>
+<a href="#passport">Digital Passport</a><a href="#roles">Who does what</a>
+<a href="browse.html">Browse without an account</a>
+</nav></section>
 
-  <div class="container">
-    <div class="hero">
-      <h1>Give old electronics a second life</h1>
-      <p>CircularLoop tracks a device from registration to collection, assessment, repair, donation, component reuse or recycling. Its Digital Product Passport records the whole journey.</p>
-      <div class="steps">
-        <span class="step">1. Register</span>
-        <span class="step">2. Collect</span>
-        <span class="step">3. Assess</span>
-        <span class="step">4. Repair or reuse</span>
-        <span class="step">5. Passport updated</span>
-      </div>
-    </div>
+<section class="section" id="how">
+<p class="label">01 · The journey</p>
+<h2>How the loop works</h2>
+<p class="section-intro">One device, one journey. Every step is recorded, so nothing
+disappears into a drawer or a landfill without a trace.</p>
+<ol class="timeline">
+<li><span class="t-num">1</span><div><h3>Register</h3>
+<p>An owner registers an old laptop or phone with its condition and details.
+The device gets its own record and its passport begins.</p></div></li>
+<li><span class="t-num">2</span><div><h3>Collect</h3>
+<p>A collector is assigned and picks the device up. Pickup and delivery are
+confirmed in the system, not left to chance.</p></div></li>
+<li><span class="t-num">3</span><div><h3>Assess</h3>
+<p>A technician checks what still works: screen, battery, storage, board.
+The assessment decides the best next life for the device.</p></div></li>
+<li><span class="t-num">4</span><div><h3>Repair, donate or harvest</h3>
+<p>Working devices are repaired, refurbished or donated to a new owner.
+Dead devices give up tested parts — displays, RAM, SSDs, keyboards —
+for other repairs.</p></div></li>
+<li><span class="t-num">5</span><div><h3>Recycle what remains</h3>
+<p>What cannot be reused goes to a recycling facility for safe material
+recovery, and the passport records the final outcome.</p></div></li>
+</ol></section>
 
-    <div class="grid">
-      <div class="service-card"><h3>Devices</h3><p>Register and track old laptops and phones.</p></div>
-      <div class="service-card"><h3>Donations</h3><p>Pass working electronics to someone who needs them.</p></div>
-      <div class="service-card"><h3>Components</h3><p>Reuse screens, RAM, SSDs and other useful parts.</p></div>
-      <div class="service-card"><h3>Repairs</h3><p>Repair and refurbish devices where possible.</p></div>
-      <div class="service-card"><h3>Recycling</h3><p>Recycle what cannot be reused, safely.</p></div>
-      <div class="service-card"><h3>Digital Passport</h3><p>See the full history of every device and part.</p></div>
-    </div>
-  </div>
+<section class="section" id="services">
+<p class="label">02 · Services</p>
+<h2>One service for every step</h2>
+<p class="section-intro">Each part of the journey is its own service with its own
+records, joined together through the gateway.</p>
+<div class="grid">
+<article class="service-card"><h3>Devices</h3><p>Register and track old laptops and phones.</p>
+<p class="card-detail">Brand, model, condition and current status, from first
+registration to final outcome.</p></article>
+<article class="service-card"><h3><a href="donation.html">Donations</a></h3><p>Working electronics find a new owner.</p>
+<p class="card-detail">List a usable device, let someone request it, and record
+the handover.</p></article>
+<article class="service-card"><h3><a href="browse.html?type=components">Components</a></h3><p>Displays, RAM and SSDs reused, traced to source.</p>
+<p class="card-detail">Harvested parts stay linked to the device they came from,
+so their destination is always known.</p></article>
+<article class="service-card"><h3><a href="collection.html">Collection</a></h3><p>Pickups assigned, tracked and confirmed.</p>
+<p class="card-detail">A collection job moves from requested to assigned to
+picked up to delivered.</p></article>
+<article class="service-card"><h3><a href="repair.html">Repairs</a></h3><p>Assessment, repair and refurbishment.</p>
+<p class="card-detail">Technicians record the problem, the decision and the
+result of every repair.</p></article>
+<article class="service-card"><h3><a href="recycling.html">Recycling</a></h3><p>Safe end-of-life material recovery.</p>
+<p class="card-detail">Facilities record what was recovered, by material and
+weight.</p></article>
+<article class="service-card"><h3><a href="facility.html">Facilities</a></h3><p>Repair shops, recyclers and harvesters.</p>
+<p class="card-detail">A directory of the places devices and parts can go next.</p></article>
+<article class="service-card"><h3>Digital Passport</h3><p>One diary for every device journey.</p>
+<p class="card-detail">Every event in a device's life, in order, in one place.</p></article>
+<article class="service-card"><h3><a href="analytics.html">Analytics</a></h3><p>The loop, counted.</p>
+<p class="card-detail">Totals for devices reused, parts harvested and material
+recycled.</p></article>
+</div></section>
 
+<section class="section passport" id="passport">
+<div class="passport-text">
+<p class="label">03 · Digital Product Passport</p>
+<h2>Every device carries its own diary</h2>
+<p>When a device is registered, its passport opens. Collection, assessment,
+repair, donation, harvested parts, recycling — each step adds an event with
+who did it and when.</p>
+<p>That means a donated laptop's new owner can see it was tested. A reused
+screen can be traced back to the phone it came from. And at the end, there
+is proof the device was recycled safely, not dumped.</p>
+</div>
+<div class="passport-card" aria-label="Example passport events">
+<p class="label">Passport · Device #1</p>
+<ul class="events">
+<li><span class="dot up"></span>Registered</li>
+<li><span class="dot up"></span>Collection completed</li>
+<li><span class="dot up"></span>Assessed by technician</li>
+<li><span class="dot up"></span>Repaired and refurbished</li>
+<li><span class="dot"></span>Donated to a new owner</li>
+</ul>
+<p class="muted">Example journey. Real events appear as each service reports them.</p>
+</div></section>
+
+<section class="section" id="roles">
+<p class="label">04 · Roles</p>
+<h2>Who does what</h2>
+<p class="section-intro">Everyone sees the part of the loop they are responsible
+for. Roles are set by an admin, never chosen at registration.</p>
+<div class="grid roles-grid">
+<article class="service-card"><h3>Public user</h3>
+<p>Registers devices, lists donations, requests parts and follows the passport.</p></article>
+<article class="service-card"><h3>Collector</h3>
+<p>Accepts collection jobs and confirms pickup and delivery.</p></article>
+<article class="service-card"><h3>Technician</h3>
+<p>Assesses devices, repairs what can be saved and harvests tested parts.</p></article>
+<article class="service-card"><h3>Facility</h3>
+<p>Recycling and recovery sites record what they receive and recover.</p></article>
+<article class="service-card"><h3>Admin</h3>
+<p>Manages user accounts and roles, and watches system health.</p></article>
+</div></section>
+
+<section class="section cta">
+<h2>Start the loop</h2>
+<p>Register an account, add your first device, and watch its passport grow.</p>
+<a class="cta-button" href="register.html">Create an account</a>
+<p class="muted">Already registered? <a href="login.html">Log in</a></p>
+</section>
+</main>
+<footer class="footer">
+<span class="brand small"><span class="mark" aria-hidden="true"><svg viewBox="0 0 1024 1024" aria-hidden="true" focusable="false"><path d="M 811.4 746.0 A 380.0 380.0 0 1 1 811.4 278.0" fill="none" stroke="#2E7D64" stroke-width="88" stroke-linecap="round"/><polygon points="916.1,411.9 894.2,213.3 728.6,342.7" fill="#2E7D64"/><rect x="362" y="262" width="300" height="500" rx="64" fill="none" stroke="#4CAF82" stroke-width="62"/><line x1="472" y1="338" x2="552" y2="338" stroke="#C6A15B" stroke-width="26" stroke-linecap="round"/><circle cx="512" cy="672" r="42" fill="#FF7A1A"/></svg></span>CircularLoop</span>
+<nav><a href="#how">How it works</a><a href="#services">Services</a>
+<a href="#passport">Passport</a><a href="health.html">System health</a><a class="settings-icon-link" href="settings.html" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></a></nav>
+<p>E-waste, looping on. Repair first, reuse parts, recycle the rest.</p>
+</footer>
 <script>
-const username = localStorage.getItem("username");
-const authorities = localStorage.getItem("authorities");
-const userArea = document.getElementById("userArea");
-
-if (username) {
-  userArea.innerHTML = username + " (" + authorities + ") " +
-    '<a href="profile.html">Profile</a>' +
-    '<a href="admin.html">Admin</a>' +
-    '<a href="health.html">Health</a>' +
-    '<a href="#" onclick="logout()">Logout</a>';
-} else {
-  userArea.innerHTML = '<a href="login.html">Login</a><a href="register.html">Register</a>';
+const username=localStorage.getItem("username");
+const authorities=localStorage.getItem("authorities");
+const userArea=document.getElementById("userArea");
+if(username){
+  userArea.innerHTML="<span>"+username+' <span class="pill">'+authorities+"</span></span>"
+    +'<a href="browse.html">Browse</a><a href="profile.html">Profile</a><a href="admin.html">Admin</a>'
+    +'<a href="health.html">Health</a><a class="settings-icon-link" href="settings.html" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></a><a href="#" onclick="logout();return false;">Logout</a>';
+}else{
+  userArea.innerHTML='<a href="browse.html?type=donations">Donations</a>'
+    +'<a href="browse.html?type=components">Components</a>'
+    +'<a href="browse.html?type=facilities">Facilities</a>'
+    +'<a href="login.html">Login</a><a href="register.html">Register</a><a class="settings-icon-link" href="settings.html" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></a>';
 }
 
-function logout() {
-  localStorage.clear();
-  sessionStorage.clear();
-  window.location.href = "index.html";
-}
-</script>
-</body>
-</html>
+/* Scroll reveal + gentle ambient drift.
+   Transform/opacity only; fully off under prefers-reduced-motion. */
+(function(){
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var targets=document.querySelectorAll(".section,.timeline li,.service-card,.passport-card");
+  if(reduced||!("IntersectionObserver" in window))return;
+  targets.forEach(function(el,i){
+    el.classList.add("reveal");
+    var sibs=el.parentElement?Array.prototype.indexOf.call(el.parentElement.children,el):0;
+    el.style.setProperty("--d",Math.min(sibs,5)*90+"ms");
+  });
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}
+    });
+  },{threshold:.14,rootMargin:"0px 0px -8% 0px"});
+  targets.forEach(function(el){io.observe(el);});
+  /* Ambient side field drifts a few px as you scroll (parallax, rAF-throttled) */
+  var ticking=false;
+  window.addEventListener("scroll",function(){
+    if(ticking)return;ticking=true;
+    requestAnimationFrame(function(){
+      document.body.style.setProperty("--ambient-y",(window.scrollY*-0.035)+"px");
+      ticking=false;
+    });
+  },{passive:true});
+})();
+function logout(){var t=localStorage.getItem("circularloopTheme"),a=localStorage.getItem("circularloopAnimation"),p=localStorage.getItem("circularloopPerformance");localStorage.clear();sessionStorage.clear();if(t)localStorage.setItem("circularloopTheme",t);if(a)localStorage.setItem("circularloopAnimation",a);if(p)localStorage.setItem("circularloopPerformance",p);window.location.href="index.html";}
+</script><script src="theme.js" defer></script></body></html>
