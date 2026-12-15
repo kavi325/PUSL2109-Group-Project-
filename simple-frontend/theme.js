@@ -1,15 +1,10 @@
-/* CircularLoop shared controls: Theme toggle (every page + Settings)
-   and Animation on/off toggle (login/register + Settings). Both are
-   sliding pill switches and both choices persist in localStorage. */
+/* Theme, animation and performance controls. */
 (function () {
   "use strict";
   var THEME_KEY = "circularloopTheme";
   var ANIM_KEY = "circularloopAnimation";
   var PERF_KEY = "circularloopPerformance";
-  /* Adaptive quality tier set before first paint by the inline head
-     script (device memory/cores + connection type + Data Saver).
-     Lite keeps the same design/animations with cheaper glass blur,
-     fewer canvas segments and deferred photos. */
+  /* Performance mode selected in the page head. */
   function perfTier() {
     return document.documentElement.dataset.perf || "balanced";
   }
@@ -92,9 +87,7 @@
       animOn = !animOn;
       store(ANIM_KEY, animOn ? "on" : "off");
       renderAnim();
-      /* On login/register this freezes/resumes the field at once.
-         On Settings there is no canvas: the stored choice applies
-         next time login/register opens. */
+      /* Update the login animation immediately. */
       if (window.CircularLoopAuthAnimation &&
           window.CircularLoopAuthAnimation.setEnabled) {
         window.CircularLoopAuthAnimation.setEnabled(animOn);
@@ -109,18 +102,15 @@
   var nav = topbar ? topbar.querySelector("nav") : null;
   var host = nav || topbar;
   addThemeToggle(host);
-  /* Animation toggle in the top bar wherever an animation actually
-     runs: login/register (auth field) and home (scroll rings), so a
-     remembered "off" can always be switched back on from the page
-     that looks frozen instead of hunting through Settings. */
+  /* Animation toggle. */
   if (document.querySelector('script[src="auth-animation.js"]') ||
       document.getElementById("scrollRingsCanvas")) {
     addAnimationToggle(host);
   }
-  /* Settings page carries its own labelled copies of both toggles. */
+  /* Settings toggles. */
   addThemeToggle(document.getElementById("settingsThemeToggle"));
   addAnimationToggle(document.getElementById("settingsAnimationToggle"));
-  /* Settings: Performance Auto/Lite sliding toggle, remembered. */
+  /* Performance toggle. */
   (function () {
     var hostEl = document.getElementById("settingsPerformanceToggle");
     if (!hostEl) return;
@@ -143,9 +133,7 @@
     render();
     hostEl.appendChild(btn);
   })();
-  /* Prefetch likely next pages only when it costs the user nothing:
-     never on Data Saver / 2G / Lite, and only while the browser is
-     idle or the pointer is already heading for a link. */
+  /* Prefetch pages when the connection allows it. */
   (function () {
     var c = navigator.connection || {};
     if (c.saveData || perfTier() === "lite"
@@ -172,8 +160,7 @@
   applyTheme(currentTheme(), false);
   renderAnim();
 
-  /* Compact mobile header: hide on scroll down, show on scroll up
-     (and always near the top or when focus is inside the header). */
+  /* Compact mobile header. */
   if (topbar) {
     var mobileMq = window.matchMedia("(max-width: 760px)");
     var lastY = window.scrollY || 0;
@@ -204,10 +191,7 @@
   }
 
 
-  /* ---- Full-width layout helpers: useful side rails on wide screens,
-     a bottom action bar + top progress line on phones. Content is
-     plain links/text (contents, journey, quick actions, posting tips)
-     so the sides carry information, not just decoration. ---- */
+  /* Side information on wide screens. */
   var isAuth = !!document.querySelector('script[src="auth-animation.js"]');
   var page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
   if (!isAuth) {
@@ -285,10 +269,7 @@
     updateProgress();
   }
 
-  /* Scroll reveal + ambient drift on pages other than home
-     (home already runs its own copy of this). Transform/opacity only;
-     fully off under prefers-reduced-motion. No pointer-following
-     highlight: hover is a quiet background lighten only. */
+  /* Scroll reveal. */
   if (document.body.classList.contains("home")) return;
 
   if (reduced || !("IntersectionObserver" in window)) return;
@@ -311,7 +292,7 @@
     ".card,.section,.browse-head,.browse-tabs,.browse-filters,.timeline li"
   ).forEach(function (el, i) { watch(el, i % 4); });
 
-  /* Browse cards are rendered after load; reveal them as they arrive. */
+  /* Reveal Browse cards after loading. */
   var grid = document.getElementById("browseGrid");
   if (grid && "MutationObserver" in window) {
     new MutationObserver(function () {
@@ -332,11 +313,7 @@
 
 
 
-/* ---- Redesign v2 home animation: contour field (own design).
-   Topographic lines drift behind the homepage; scrolling parts
-   them around the middle like a valley opening, pointer adds a
-   small parallax. Animation Off freezes the exact frame, On
-   resumes. Lite = fewer lines, 30fps, DPR 1. ---- */
+/* Home background animation. */
 (function () {
   "use strict";
   var canvas = document.getElementById("scrollRingsCanvas");
@@ -347,9 +324,7 @@
   try { enabled = enabled && localStorage.getItem("circularloopAnimation") !== "off"; } catch (e) {}
   var W = 0, H = 0, rafId = null, lastNow = 0, clock = 0, lastDraw = 0;
   var scrollP = 0, scrollTarget = 0, px = 0, py = 0, tx = 0, ty = 0;
-  /* Runtime auto-degrade: if real frames stay slow, step quality
-     down (never back up, so no oscillation). Full quality is the
-     default; this only fires when the device cannot hold it. */
+  /* Reduce animation quality if frames are slow. */
   var degrade = 0, slowFrames = 0;
 
   function lite() { return document.documentElement.dataset.perf === "lite"; }
@@ -375,7 +350,7 @@
     for (var i = 0; i < lines; i++) {
       var f = i / (lines - 1);
       var baseY = H * (-0.05 + 1.1 * f) + py * (f - 0.5) * 26;
-      var part = scrollP * (f - 0.5) * H * 0.42;   /* valley opens */
+      var part = scrollP * (f - 0.5) * H * 0.42;   
       var amp = 14 + 34 * Math.sin(f * Math.PI);
       ctx.beginPath();
       for (var s = 0; s <= steps; s++) {
@@ -393,8 +368,7 @@
       ctx.lineWidth = 1.3;
       ctx.stroke();
     }
-    /* one vermilion contour: the loud line with a job — it marks
-       reading progress by travelling down the field as you scroll */
+    /* Highlighted line showing scroll progress. */
     var f2 = 0.12 + scrollP * 0.76;
     var yBase = H * f2;
     ctx.beginPath();
