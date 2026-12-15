@@ -1,102 +1,72 @@
 package com.circularloop.device_registry.controller;
 
 import com.circularloop.device_registry.model.Device;
-import com.circularloop.device_registry.repository.DeviceRepository;
-import com.circularloop.device_registry.service.PassportService;
+import com.circularloop.device_registry.service.DeviceService;
 import jakarta.validation.Valid;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.*;
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Map;
 
-@Controller
+@RestController
+@CrossOrigin
+@RequestMapping("/api/v1/devices")
 public class DeviceController {
 
-    private final DeviceRepository deviceRepository;
-    private final PassportService passportService;
+    private final DeviceService service;
 
-    public DeviceController(DeviceRepository deviceRepository, PassportService passportService) {
-        this.deviceRepository = deviceRepository;
-        this.passportService = passportService;
+    public DeviceController(DeviceService service) {
+        this.service = service;
     }
 
-    // Home - List with Search by Type / Status / Name
-    @GetMapping("/")
-    public String home(@RequestParam(required = false) String search,
-                       @RequestParam(required = false) String searchType,
-                       Model model) {
-        List<Device> devices;
-        if (search != null && !search.isBlank()) {
-            if ("type".equals(searchType)) {
-                devices = deviceRepository.findByDeviceTypeContainingIgnoreCase(search);
-            } else if ("status".equals(searchType)) {
-                devices = deviceRepository.findByStatusContainingIgnoreCase(search);
-            } else {
-                devices = deviceRepository.findByDeviceNameContainingIgnoreCase(search);
-            }
-        } else {
-            devices = deviceRepository.findAll();
-        }
-        model.addAttribute("devices", devices);
-        model.addAttribute("device", new Device());
-        model.addAttribute("search", search);
-        model.addAttribute("searchType", searchType);
-        return "index";
-
+    @GetMapping
+    public Page<Device> getDevices(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String dir,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String searchType) {
+        return service.getDevices(page, size, sortBy, dir, search, searchType);
     }
 
-
-    @GetMapping("/detail/{id}")
-    public String detail(@PathVariable Long id, Model model) {
-        Device device = deviceRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Invalid device Id: " + id));
-        model.addAttribute("timeline", passportService.getTimeline(id));
-        model.addAttribute("device", device);
-        return "detail";
+    @GetMapping("/{id}")
+    public Device getDeviceById(@PathVariable Integer id) {
+        return service.getDeviceById(id);
     }
 
-    @PostMapping("/save")
-    public String save(@Valid @ModelAttribute("device") Device device,
-                       BindingResult result, Model model) {
-        if (result.hasErrors()) {
-            model.addAttribute("devices", deviceRepository.findAll());
-            return "index";
-        }
-        boolean isNew = (device.getId() == null);
-        if (isNew && (device.getStatus() == null || device.getStatus().isBlank())) {
-            device.setStatus("REGISTERED");
-        }
-        Device saved = deviceRepository.save(device);
-        if (isNew) {
-            passportService.createPassport(saved);
-        }
-        return "redirect:/";
+    @PostMapping
+    public ResponseEntity<Device> createDevice(@Valid @RequestBody Device device) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.createDevice(device));
     }
 
-
-    @GetMapping("/edit/{id}")
-    public String edit(@PathVariable Long id, Model model) {
-        Device device = deviceRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Invalid device Id: " + id));
-        model.addAttribute("device", device);
-        model.addAttribute("devices", deviceRepository.findAll());
-        return "index";
+    @PutMapping("/{id}")
+    public Device updateDevice(@PathVariable Integer id,
+                               @Valid @RequestBody Device device) {
+        return service.updateDevice(id, device);
     }
 
-
-    @PostMapping("/change-status/{id}")
-    public String changeStatus(@PathVariable Long id, @RequestParam String status) {
-        Device device = deviceRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Invalid device Id: " + id));
-        device.setStatus(status);
-        deviceRepository.save(device);
-        passportService.addTimeline(id, status);
-        return "redirect:/detail/" + id;
+    @PatchMapping("/{id}/status")
+    public Device changeStatus(@PathVariable Integer id,
+                               @RequestBody Map<String, String> body) {
+        return service.changeStatus(id, body.get("status"));
     }
 
-    @GetMapping("/delete/{id}")
-    public String delete(@PathVariable Long id) {
-        deviceRepository.deleteById(id);
-        return "redirect:/";
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteDevice(@PathVariable Integer id) {
+        service.deleteDevice(id);
+        return ResponseEntity.noContent().build();
     }
 }
-// Final update - Malithi

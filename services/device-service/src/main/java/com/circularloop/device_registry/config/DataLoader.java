@@ -25,19 +25,20 @@ public class DataLoader implements CommandLineRunner {
         }
     }
 
-    private Device create(String name, String type, String brand, String model, String serial, String owner, String condition, String status) {
-        Device d = new Device();
-        d.setDeviceName(name);
-        d.setDeviceType(type);
-        d.setBrand(brand);
-        d.setModel(model);
-        d.setSerialNumber(serial);
-        d.setOwnerName(owner);
-        d.setCondition(condition);
-        d.setStatus(status);
-        d.setDescription("Demo device for CircularLoop");
-        d.setPurchaseDate("2023-05-10");
-        d.setWarrantyExpiry("2026-05-10");
-        return d;
+    private Device create(String name, String type, String brand, String model,
+                          String serialNumber, String owner, String condition, String status) {
+        Device device = new Device();
+        device.setDeviceName(name);
+        device.setDeviceType(type);
+        device.setBrand(brand);
+        device.setModel(model);
+        device.setSerialNumber(serialNumber);
+        device.setOwnerName(owner);
+        device.setCondition(condition);
+        device.setStatus(status);
+        device.setDescription("Demo device for CircularLoop");
+        device.setPurchaseDate("2023-05-10");
+        device.setWarrantyExpiry("2026-05-10");
+        return device;
     }
 }
