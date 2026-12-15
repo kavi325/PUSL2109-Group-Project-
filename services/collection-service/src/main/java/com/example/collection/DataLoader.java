@@ -5,9 +5,7 @@ import com.example.collection.repository.CollectionRepo;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
-// Puts 6 example pickup jobs in the table the first time the service starts
-// (like the 6 movies in the lab), so page 0 and page 1 both have data.
-// Device 1 is left out on purpose: its pickup is created live in the demo.
+// Add sample pickup jobs when the table is empty. Device 1 is reserved for the demo.
 @Component
 public class DataLoader implements CommandLineRunner {
 
