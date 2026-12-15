@@ -29,7 +29,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"deviceId\": 1,\n  \"partName\": \"8GB DDR5 RAM\",\n  \"partType\": \"RAM\",\n  \"testStatus\": \"TESTED_WORKING\",\n  \"availability\": \"AVAILABLE\",\n  \"posterUsername\": \"amara_tech\",\n  \"contactEmail\": \"amara@circularloop.lk\",\n  \"city\": \"Colombo\",\n  \"area\": \"Nugegoda\",\n  \"imageUrl\": \"https://images.unsplash.com/photo-1562976540-1502c2145186?auto=format&fit=crop&w=600&q=80\",\n  \"description\": \"Pulled 8GB DDR5 laptop RAM module, tested and working.\"\n}"
+          "raw": "{\n  \"deviceId\": 1,\n  \"partName\": \"8GB DDR5 RAM\",\n  \"partType\": \"RAM\",\n  \"testStatus\": \"TESTED_WORKING\",\n  \"availability\": \"AVAILABLE\",\n  \"posterUsername\": \"amara_tech\",\n  \"contactEmail\": \"amara@circularloop.lk\",\n  \"city\": \"Colombo\",\n  \"area\": \"Nugegoda\",\n  \"imageUrl\": \"https://images.unsplash.com/photo-1562976540-1502c2145186?auto=format&fit=crop&w=600&q=80\",\n  \"description\": \"Pulled 8GB DDR5 laptop RAM module, tested and working.\",\n  \"price\": 8500.0\n}"
         },
         "url": {
           "raw": "{{baseUrl}}",
@@ -124,7 +124,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"deviceId\": 1,\n  \"partName\": \"16GB DDR5 RAM\",\n  \"partType\": \"RAM\",\n  \"testStatus\": \"TESTED_WORKING\",\n  \"availability\": \"AVAILABLE\",\n  \"posterUsername\": \"amara_tech\",\n  \"contactEmail\": \"amara@circularloop.lk\",\n  \"city\": \"Colombo\",\n  \"area\": \"Dehiwala\",\n  \"imageUrl\": \"https://images.unsplash.com/photo-1562976540-1502c2145186?auto=format&fit=crop&w=600&q=80\",\n  \"description\": \"Updated 16GB DDR5 laptop RAM module, tested and ready.\"\n}"
+          "raw": "{\n  \"deviceId\": 1,\n  \"partName\": \"16GB DDR5 RAM\",\n  \"partType\": \"RAM\",\n  \"testStatus\": \"TESTED_WORKING\",\n  \"availability\": \"AVAILABLE\",\n  \"posterUsername\": \"amara_tech\",\n  \"contactEmail\": \"amara@circularloop.lk\",\n  \"city\": \"Colombo\",\n  \"area\": \"Dehiwala\",\n  \"imageUrl\": \"https://images.unsplash.com/photo-1562976540-1502c2145186?auto=format&fit=crop&w=600&q=80\",\n  \"description\": \"Updated 16GB DDR5 laptop RAM module, tested and ready.\",\n  \"price\": 11500.0\n}"
         },
         "url": {
           "raw": "{{baseUrl}}/{{componentId}}",
@@ -166,6 +166,40 @@
           "raw": "{{baseUrl}}/{{componentId}}",
           "host": ["{{baseUrl}}"],
           "path": ["{{componentId}}"]
+        }
+      }
+    },
+    {
+      "name": "11. Get Components - Price Low to High (200 OK)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}?page=0&size=9&sortBy=price&dir=asc",
+          "host": ["{{baseUrl}}"],
+          "query": [
+            { "key": "page", "value": "0" },
+            { "key": "size", "value": "9" },
+            { "key": "sortBy", "value": "price" },
+            { "key": "dir", "value": "asc" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "12. Get Components - Price High to Low (200 OK)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}?page=0&size=9&sortBy=price&dir=desc",
+          "host": ["{{baseUrl}}"],
+          "query": [
+            { "key": "page", "value": "0" },
+            { "key": "size", "value": "9" },
+            { "key": "sortBy", "value": "price" },
+            { "key": "dir", "value": "desc" }
+          ]
         }
       }
     }

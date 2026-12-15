@@ -27,7 +27,8 @@ public class DataSeeder {
                                 "Colombo",
                                 "Nugegoda",
                                 "https://images.unsplash.com/photo-1562976540-1502c2145186?auto=format&fit=crop&w=600&q=80",
-                                "Harvested 16GB DDR4 2666MHz SO-DIMM laptop memory module, tested with zero errors."
+                                "Harvested 16GB DDR4 2666MHz SO-DIMM laptop memory module, tested with zero errors.",
+                                12500.0
                         ),
                         new Component(
                                 1,
@@ -40,7 +41,8 @@ public class DataSeeder {
                                 "Colombo",
                                 "Dehiwala",
                                 "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=600&q=80",
-                                "M.2 2280 NVMe PCIe Gen3 SSD with 94% health remaining, wiped and ready for reuse."
+                                "M.2 2280 NVMe PCIe Gen3 SSD with 94% health remaining, wiped and ready for reuse.",
+                                14500.0
                         ),
                         new Component(
                                 1,
@@ -53,7 +55,8 @@ public class DataSeeder {
                                 "Kandy",
                                 "Peradeniya",
                                 "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&w=600&q=80",
-                                "Matte 1920x1080 IPS 30-pin eDP display panel pulled from a laptop with motherboard fault."
+                                "Matte 1920x1080 IPS 30-pin eDP display panel pulled from a laptop with motherboard fault.",
+                                18000.0
                         ),
                         new Component(
                                 2,
@@ -66,7 +69,8 @@ public class DataSeeder {
                                 "Galle",
                                 "Fort",
                                 "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=600&q=80",
-                                "Original 56Wh 4-cell battery holding 85% design capacity, tested for 3 hours runtime."
+                                "Original 56Wh 4-cell battery holding 85% design capacity, tested for 3 hours runtime.",
+                                9500.0
                         ),
                         new Component(
                                 2,
@@ -79,7 +83,8 @@ public class DataSeeder {
                                 "Colombo",
                                 "Bambalapitiya",
                                 "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=600&q=80",
-                                "US-layout backlit replacement keyboard, all keys and white LEDs verified working."
+                                "US-layout backlit replacement keyboard, all keys and white LEDs verified working.",
+                                6500.0
                         ),
                         new Component(
                                 2,
@@ -92,7 +97,8 @@ public class DataSeeder {
                                 "Gampaha",
                                 "Negombo",
                                 "",
-                                "Brushed aluminum lid assembly with hinges intact and minor surface scratches."
+                                "Brushed aluminum lid assembly with hinges intact and minor surface scratches.",
+                                4500.0
                         )
                 ));
             }

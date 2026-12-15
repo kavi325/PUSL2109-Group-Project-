@@ -19,7 +19,7 @@ public class ComponentService {
 
     private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
             "id", "deviceId", "partName", "partType", "testStatus", "availability",
-            "posterUsername", "city", "area"
+            "posterUsername", "city", "area", "price"
     );
 
     private final ComponentRepo componentRepo;
@@ -141,6 +141,7 @@ public class ComponentService {
         existing.setArea(updated.getArea().trim());
         existing.setImageUrl(isBlank(updated.getImageUrl()) ? "" : updated.getImageUrl().trim());
         existing.setDescription(updated.getDescription().trim());
+        existing.setPrice(updated.getPrice());
 
         return componentRepo.save(existing);
     }
@@ -200,6 +201,9 @@ public class ComponentService {
         }
         if (isBlank(component.getDescription())) {
             throw new InvalidOperationException("description must not be blank");
+        }
+        if (component.getPrice() == null || component.getPrice() < 0) {
+            throw new InvalidOperationException("price must be 0 or greater");
         }
     }
 
